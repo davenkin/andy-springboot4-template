@@ -4,6 +4,7 @@ import com.company.andy.IntegrationTest;
 import com.company.andy.common.exception.ApiError;
 import com.company.andy.common.exception.QApiErrorResponse;
 import com.company.andy.common.model.actor.Actor;
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.utils.ResponseId;
 import com.company.andy.feature.demoreservation.query.PageDemoReservationsQuery;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
@@ -59,6 +60,20 @@ public class SecurityIntegrationTest extends IntegrationTest {
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
 
         assertEquals(orgId, equipmentRepository.byId(equipmentId).getOrgId());
+    }
+
+    @Test
+    void org_service_client_should_impersonate_org_actor_for_org_api() {
+        OrgActor actor = randomOrgServiceClientActor();
+
+        String equipmentId = restTestClient.post()
+                .uri("/equipments")
+                .headers(authHeaderOf(actor)).header(ORG_ID_HEADER, actor.getOrgId())
+                .body(randomCreateEquipmentCommand())
+                .exchange().expectStatus().isCreated()
+                .expectBody(ResponseId.class).returnResult().getResponseBody().id();
+
+        assertEquals(actor.getOrgId(), equipmentRepository.byId(equipmentId).getOrgId());
     }
 
     @Test

@@ -6,6 +6,5 @@ public enum ActorOriginChannel {
     DEVICE_API,
     SCHEDULED_JOB,
     EVENT,
-    ROBOT,
-    WEBHOOK
+    INTERNAL
 }

@@ -1,3 +1,24 @@
+todo:
+- domain layer should not access actor,
+- split actor into orgactor and platformactor
+- every application service should accept actor as parameter as authorization checks rely on it
+- platform api plane and org api plane have different application service layer, but share the same domain layer
+- event handler and scheduled job do not carry actor
+- current existing actor per thread model still holds and should be kept
+- mcp should be categorised by api planes as well
+- api plane contains controller, command, query, application service, this is because different api planes have different user cases
+- directory change:
+  - feature
+    - api
+        - org
+            - controller class
+            - command
+            - query
+        - platform
+            - controller class
+            - command
+            - query
+- 阐明actor子类的分类并不是什么科学方法，而是基于业务需求的经验终结，比如OrgActor。
 ## Introduction
 
 This is a template Spring Boot 4 project with the following features:

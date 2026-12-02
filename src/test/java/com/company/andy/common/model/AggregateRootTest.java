@@ -3,6 +3,7 @@ package com.company.andy.common.model;
 import com.company.andy.common.event.DomainEvent;
 import com.company.andy.common.event.DomainEventType;
 import com.company.andy.common.model.actor.Actor;
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.security.CurrentActorService;
 import org.junit.jupiter.api.Test;
 
@@ -13,14 +14,14 @@ class AggregateRootTest {
 
     @Test
     public void should_create_org_level_ar_with_org_id() {
-        Actor actor = randomMemberActor();
+        OrgActor actor = randomMemberActor();
         CurrentActorService.runWithActor(actor, () -> {
             String id = "some-id";
-            AggregateRoot ar = new AggregateRoot(id, actor.requireOrgId()) {
+            AggregateRoot ar = new AggregateRoot(id, actor.getOrgId()) {
             };
 
             assertEquals(id, ar.getId());
-            assertEquals(actor.requireOrgId(), ar.getOrgId());
+            assertEquals(actor.getOrgId(), ar.getOrgId());
             assertNotNull(ar.getCreatedAt());
             assertNotNull(ar.getCreator());
             assertNotNull(ar.getCreatorId());

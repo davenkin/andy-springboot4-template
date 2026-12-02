@@ -24,6 +24,8 @@ public record ActorOrigin(ActorOriginChannel type, String originId) {
 
     public static ActorOrigin fromApiCall(HttpServletRequest request, ActorOriginChannel channel) {
         requireNonNull(request, "request must not be null.");
+        requireNonNull(channel, "channel must not be null.");
+
         String httpMethod = request.getMethod();
         String path = request.getRequestURI();
         return new ActorOrigin(channel, "%s[%s]".formatted(httpMethod, path));
@@ -40,9 +42,9 @@ public record ActorOrigin(ActorOriginChannel type, String originId) {
         return new ActorOrigin(EVENT, "%s[%s]".formatted(eventClass, eventId));
     }
 
-    public static ActorOrigin fromRobot(String name) {
+    public static ActorOrigin fromInternal(String name) {
         requireNonBlank(name, "name must not be blank.");
-        return new ActorOrigin(ROBOT, name);
+        return new ActorOrigin(INTERNAL, name);
     }
 
     @Override

@@ -36,7 +36,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_recorded_in_aggregate_root() {
-        Actor actor = randomMemberActor();
+        OrgActor actor = randomMemberActor();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
@@ -46,7 +46,7 @@ public class ActorIntegrationTest extends IntegrationTest {
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
 
         Equipment equipment = equipmentRepository.byId(equipmentId);
-        assertEquals(actor.requireOrgId(), equipment.getOrgId());
+        assertEquals(actor.getOrgId(), equipment.getOrgId());
 
         assertEquals(actor.getId(), equipment.getCreatorId());
         assertEquals(actor.getName(), equipment.getCreatorName());
@@ -55,7 +55,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_recorded_in_domain_events() {
-        Actor actor = randomMemberActor();
+        OrgActor actor = randomMemberActor();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
@@ -65,21 +65,21 @@ public class ActorIntegrationTest extends IntegrationTest {
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
 
         Equipment equipment = equipmentRepository.byId(equipmentId);
-        assertEquals(actor.requireOrgId(), equipment.getOrgId());
+        assertEquals(actor.getOrgId(), equipment.getOrgId());
         EquipmentCreatedEvent equipmentCreatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
         assertEquals(actor.getId(), equipmentCreatedEvent.getRaisedBy().getId());
     }
 
     @Test
     void actor_should_be_passed_to_another_thread_by_thread_pool_task_executor() {
-        Actor actor = randomMemberActor();
+        OrgActor actor = randomMemberActor();
 
         runWithActor(actor, () -> {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 Actor currentActor = CurrentActorService.currentActor().orElseThrow();
                 assertEquals(actor.getId(), currentActor.getId());
                 assertTrue(MDC.get("actor").contains(actor.getId()));
-                assertEquals(actor.requireOrgId(), MDC.get("actorOrgId"));
+                assertEquals(actor.getOrgId(), MDC.get("actorOrgId"));
                 assertNotNull(MDC.get("actorOrigin"));
             }, threadPoolTaskExecutor);
             future.join();
@@ -88,14 +88,14 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_passed_to_another_thread_by_application_task_executor() {
-        Actor actor = randomMemberActor();
+        OrgActor actor = randomMemberActor();
 
         runWithActor(actor, () -> {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 Actor currentActor = CurrentActorService.currentActor().orElseThrow();
                 assertEquals(actor.getId(), currentActor.getId());
                 assertTrue(MDC.get("actor").contains(actor.getId()));
-                assertEquals(actor.requireOrgId(), MDC.get("actorOrgId"));
+                assertEquals(actor.getOrgId(), MDC.get("actorOrgId"));
                 assertNotNull(MDC.get("actorOrigin"));
             }, applicationTaskExecutor);
             future.join();

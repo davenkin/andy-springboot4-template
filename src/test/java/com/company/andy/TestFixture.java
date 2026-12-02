@@ -2,6 +2,8 @@ package com.company.andy;
 
 import com.company.andy.common.model.actor.Actor;
 import com.company.andy.common.model.actor.ActorOrigin;
+import com.company.andy.common.model.actor.OrgActor;
+import com.company.andy.common.model.actor.PlatformActor;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.RandomUtils;
 
@@ -11,7 +13,7 @@ import static org.apache.commons.lang3.RandomUtils.secure;
 
 public class TestFixture {
     public static final String X_TEST_ID = "x-test-id";
-    public static ActorOrigin RANDOM_ACTOR_ORIGIN = ActorOrigin.fromRobot("some-fake-origin");
+    public static ActorOrigin RANDOM_ACTOR_ORIGIN = ActorOrigin.fromInternal("some-fake-origin");
 
     public static String randomDescription() {
         return RandomStringUtils.secure().nextAscii(20);
@@ -53,23 +55,23 @@ public class TestFixture {
         return RandomStringUtils.secure().nextAlphanumeric(10);
     }
 
-    public static Actor randomMemberActor() {
+    public static OrgActor randomMemberActor() {
         return Actor.createMemberActor(randomMemberId(), randomUserName(), randomOrgId(), RANDOM_ACTOR_ORIGIN);
     }
 
-    public static Actor randomSupervisorActor() {
+    public static PlatformActor randomSupervisorActor() {
         return Actor.createSupervisorActor(randomSupervisorId(), randomUserName(), RANDOM_ACTOR_ORIGIN);
     }
 
-    public static Actor randomOrgServiceClientActor() {
+    public static OrgActor randomOrgServiceClientActor() {
         return Actor.createOrgServiceClientActor(randomServiceClientId(), randomOrgId(), RANDOM_ACTOR_ORIGIN);
     }
 
-    public static Actor randomPlatformServiceClientActor() {
+    public static PlatformActor randomPlatformServiceClientActor() {
         return Actor.createPlatformServiceClientActor(randomServiceClientId(), RANDOM_ACTOR_ORIGIN);
     }
 
-    public static Actor randomAnonymousActor() {
+    public static PlatformActor randomAnonymousActor() {
         return Actor.createAnonymousActor(RANDOM_ACTOR_ORIGIN);
     }
 

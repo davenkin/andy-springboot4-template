@@ -5,6 +5,7 @@ import com.company.andy.common.event.consume.ConsumingEvent;
 import com.company.andy.common.event.consume.ConsumingEventDao;
 import com.company.andy.common.event.publish.PublishingDomainEventDao;
 import com.company.andy.common.model.actor.Actor;
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.equipment.domain.event.EquipmentCreatedEvent;
 import com.company.andy.feature.equipment.eventhandler.EquipmentCreatedEventHandler;
@@ -35,9 +36,9 @@ class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest
 
     @Test
     void should_remove_old_publishing_domain_events_from_mongo() {
-        Actor actor = randomMemberActor();
-        EquipmentCreatedEvent event1 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.requireOrgId()));
-        EquipmentCreatedEvent event2 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.requireOrgId()));
+        OrgActor actor = randomMemberActor();
+        EquipmentCreatedEvent event1 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.getOrgId()));
+        EquipmentCreatedEvent event2 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.getOrgId()));
         ReflectionTestUtils.setField(event1, DomainEvent.Fields.raisedAt, now().minus(110, DAYS));
         ReflectionTestUtils.setField(event2, DomainEvent.Fields.raisedAt, now().minus(90, DAYS));
         publishingDomainEventDao.stage(List.of(event1, event2));
@@ -52,9 +53,9 @@ class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest
 
     @Test
     void should_remove_old_consuming_domain_events_from_mongo() {
-        Actor actor = randomMemberActor();
-        EquipmentCreatedEvent event1 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.requireOrgId()));
-        EquipmentCreatedEvent event2 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.requireOrgId()));
+        OrgActor actor = randomMemberActor();
+        EquipmentCreatedEvent event1 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.getOrgId()));
+        EquipmentCreatedEvent event2 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), actor.getOrgId()));
         ConsumingEvent consumingEvent1 = new ConsumingEvent(event1.getId(), event1);
         ConsumingEvent consumingEvent2 = new ConsumingEvent(event2.getId(), event1);
         ReflectionTestUtils.setField(consumingEvent1, ConsumingEvent.Fields.consumedAt, now().minus(110, DAYS));

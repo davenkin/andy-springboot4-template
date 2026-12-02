@@ -14,7 +14,6 @@ import java.util.Set;
 
 import static com.company.andy.common.model.actor.ActorOrigin.fromDeviceApiCall;
 import static com.company.andy.common.security.JwtUtils.getJwtDeviceId;
-import static com.company.andy.common.security.JwtUtils.getJwtOrgId;
 import static java.util.Objects.requireNonNull;
 
 // Convert JWT into a Device actor
@@ -38,7 +37,6 @@ public class JwtToDeviceActorAuthenticationTokenFilter extends AbstractJwtToActo
         }
 
         return new ActorAuthenticationToken(Actor.createDeviceActor(getJwtDeviceId(jwt),
-                getJwtOrgId(jwt),
                 fromDeviceApiCall(request)),
                 Set.of(),
                 jwt);
