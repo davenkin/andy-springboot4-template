@@ -1,7 +1,6 @@
 package com.company.andy.common.configuration;
 
 import com.company.andy.common.configuration.profile.DisableForIT;
-import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.EnableSchedulerLock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +11,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 // Disabled for integration tests,
 // as we don't want to run scheduled tasks in integration tests.
 
-@Slf4j
 @DisableForIT
 @EnableScheduling
 @Configuration(proxyBeanMethods = false)

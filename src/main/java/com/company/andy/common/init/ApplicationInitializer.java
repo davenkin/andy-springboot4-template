@@ -73,6 +73,6 @@ public class ApplicationInitializer implements SmartLifecycle {
 
     @Override
     public int getPhase() {
-        return 0;
+        return 0; // Smaller values takes precedence over larger values.
     }
 }
