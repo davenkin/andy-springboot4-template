@@ -117,39 +117,39 @@ class CommonUtilsTest {
     interface SomeOtherInterface {
     }
 
-    abstract class AbstractBaseClass<T> {
+    abstract static class AbstractBaseClass<T> {
     }
 
-    class FirstLevelSubClass extends AbstractBaseClass<String> implements SomeInterface {
+    static class FirstLevelSubClass extends AbstractBaseClass<String> implements SomeInterface {
     }
 
-    class SecondLevelSubClass extends FirstLevelSubClass {
+    static class SecondLevelSubClass extends FirstLevelSubClass {
     }
 
-    class ThirdLevelSubClass extends FirstLevelSubClass implements SomeOtherInterface {
+    static class ThirdLevelSubClass extends FirstLevelSubClass implements SomeOtherInterface {
     }
 
-    class NonClassArgumentSubClass extends AbstractBaseClass<List<String>> {
+    static class NonClassArgumentSubClass extends AbstractBaseClass<List<String>> {
     }
 
-    abstract class AbstractMultiArgumentsBaseClass<T1, T2> {
+    abstract static class AbstractMultiArgumentsBaseClass<T1, T2> {
     }
 
-    class MultiArgumentsSubClass extends AbstractMultiArgumentsBaseClass<String, String> {
+    static class MultiArgumentsSubClass extends AbstractMultiArgumentsBaseClass<String, String> {
     }
 
-    abstract class AbstractSubClass<T> extends AbstractBaseClass<T> {
+    abstract static class AbstractSubClass<T> extends AbstractBaseClass<T> {
     }
 
-    class ForwardedSubClass extends AbstractSubClass<String> {
+    static class ForwardedSubClass extends AbstractSubClass<String> {
     }
 
-    abstract class AbstractMidSubClass<T> extends AbstractSubClass<T> {
+    abstract static class AbstractMidSubClass<T> extends AbstractSubClass<T> {
     }
 
-    class ForwardedMidSubClass extends AbstractMidSubClass<String> {
+    static class ForwardedMidSubClass extends AbstractMidSubClass<String> {
     }
 
-    class LastForwardedSubClass extends ForwardedSubClass {
+    static class LastForwardedSubClass extends ForwardedSubClass {
     }
 }
