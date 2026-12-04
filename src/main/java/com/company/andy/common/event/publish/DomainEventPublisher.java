@@ -28,7 +28,7 @@ import static org.apache.commons.collections4.CollectionUtils.isNotEmpty;
 public class DomainEventPublisher {
     private static final String MIN_START_EVENT_ID = "EVT00000000000000001";
     private static final int MAX_BATCH_SIZE = 500;
-    private static final int MAX_FETCH_SIZE = 10000;
+    private static final int MAX_FETCH_SIZE = 1000;
     private final LockingTaskExecutor lockingTaskExecutor;
     private final PublishingDomainEventDao publishingDomainEventDao;
     private final DomainEventSender domainEventSender;
@@ -42,7 +42,7 @@ public class DomainEventPublisher {
         try {
             // Use a distributed lock to ensure only one node runs at a time, otherwise it may result in duplicated events or ordering issue
             var result = lockingTaskExecutor.executeWithLock(() -> doPublishStagedDomainEvents(batchSize),
-                    new LockConfiguration(now(), "publish-domain-events", ofMinutes(2), ofMillis(1)));
+                    new LockConfiguration(now(), "publish-domain-events", ofMinutes(5), ofMillis(1)));
             List<String> publishedEventIds = result.getResult();
             if (isNotEmpty(publishedEventIds)) {
                 log.debug("Published DomainEvents {}.", publishedEventIds);
