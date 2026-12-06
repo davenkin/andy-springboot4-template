@@ -1,6 +1,6 @@
 package com.company.andy.common.event.publish.infrastructure;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.event.DomainEvent;
 import com.company.andy.common.event.publish.DomainEventSender;
 import com.company.andy.common.event.publish.PublishingDomainEvent;
@@ -21,7 +21,7 @@ import static com.company.andy.common.utils.Constants.KAFKA_DOMAIN_EVENT_TOPIC;
 @Slf4j
 @Component
 @NullMarked
-@DisableForIT
+@DisableForLocalIT
 @RequiredArgsConstructor
 public class SpringKafkaDomainEventSender implements DomainEventSender {
     private final KafkaTemplate<String, DomainEvent> kafkaTemplate;

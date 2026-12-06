@@ -9,5 +9,5 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 // Disable for integration tests, covering both "local-it" and "local-it-embedded" profiles
 @Retention(RUNTIME)
 @Profile("!(local-it | local-it-embedded )")
-public @interface DisableForIT {
+public @interface DisableForLocalIT {
 }

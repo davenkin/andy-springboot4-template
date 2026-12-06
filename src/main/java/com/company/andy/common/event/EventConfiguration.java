@@ -1,6 +1,6 @@
 package com.company.andy.common.event;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.event.publish.DomainEventPublisher;
 import com.company.andy.common.event.publish.PublishingDomainEvent;
 import com.mongodb.client.model.changestream.ChangeStreamDocument;
@@ -33,7 +33,7 @@ import static com.company.andy.common.utils.Constants.PUBLISHING_EVENT_COLLECTIO
 
 @Slf4j
 @NullMarked
-@DisableForIT
+@DisableForLocalIT
 @Configuration(proxyBeanMethods = false)
 public class EventConfiguration {
     private static final String dltSuffix = "-dlt";

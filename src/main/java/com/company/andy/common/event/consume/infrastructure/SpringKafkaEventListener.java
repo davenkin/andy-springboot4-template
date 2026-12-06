@@ -1,6 +1,6 @@
 package com.company.andy.common.event.consume.infrastructure;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.event.DomainEvent;
 import com.company.andy.common.event.consume.EventConsumer;
 import com.company.andy.common.event.consume.external.ExternalEvent;
@@ -16,7 +16,7 @@ import static com.company.andy.common.utils.Constants.KAFKA_DOMAIN_EVENT_TOPIC;
 
 @Slf4j
 @Component
-@DisableForIT // Disable Kafka Listener for integration tests
+@DisableForLocalIT // Disable Kafka Listener for integration tests
 @RequiredArgsConstructor
 public class SpringKafkaEventListener {
     private final EventConsumer eventConsumer;

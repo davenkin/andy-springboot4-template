@@ -1,6 +1,6 @@
 package com.company.andy.support;
 
-import com.company.andy.common.configuration.profile.EnableOnlyForIT;
+import com.company.andy.common.configuration.profile.EnableOnlyForLocalIT;
 import com.company.andy.common.event.publish.DomainEventSender;
 import com.company.andy.common.event.publish.PublishingDomainEvent;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Slf4j
 @Component
-@EnableOnlyForIT
+@EnableOnlyForLocalIT
 @RequiredArgsConstructor
 public class TestingDomainEventSender implements DomainEventSender {
     private final Map<String, PublishingDomainEvent> events = new ConcurrentHashMap<>();

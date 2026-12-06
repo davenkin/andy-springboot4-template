@@ -1,6 +1,6 @@
 package com.company.andy.common.event.publish;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.event.DomainEvent;
 import com.company.andy.common.tracing.TracingService;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,7 @@ import static org.springframework.data.mongodb.core.query.Query.query;
 
 @Slf4j
 @Component
-@DisableForIT
+@DisableForLocalIT
 @RequiredArgsConstructor
 public class PublishingDomainEventDao {
     private static final int MAX_PUBLISH_COUNT = 3;

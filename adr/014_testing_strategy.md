@@ -394,11 +394,11 @@ spring:
       - org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration # Disable Kafka
 ```
 
-- Also, `EventConfiguration` is disabled using `@DisableForIT` which disables the publishing side:
+- Also, `EventConfiguration` is disabled using `@DisableForLocalIT` which disables the publishing side:
 
 ```java
 @Slf4j
-@DisableForIT
+@DisableForLocalIT
 @Configuration(proxyBeanMethods = false)
 public class EventConfiguration {
     // ...
@@ -431,4 +431,4 @@ spring:
 ```
 
 - [RestClientConfiguration](src/main/java/com/company/andy/common/configuration/RestClientConfiguration.java) is marked
-  with `@DisableForIT`.
+  with `@DisableForLocalIT`.

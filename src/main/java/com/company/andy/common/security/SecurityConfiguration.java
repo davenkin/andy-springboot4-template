@@ -1,6 +1,6 @@
 package com.company.andy.common.security;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.configuration.property.CommonProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +32,7 @@ public class SecurityConfiguration {
     private final CommonProperties commonProperties;
 
     @Bean
-    @DisableForIT
+    @DisableForLocalIT
     public AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver() {
         return fromTrustedIssuers(
                 commonProperties.orgJwtIssuer(),

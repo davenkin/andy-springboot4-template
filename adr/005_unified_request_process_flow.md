@@ -371,7 +371,7 @@ Scheduler --> Timer: success
 
 ```java
 @Slf4j
-@DisableForIT
+@DisableForLocalIT
 @RequiredArgsConstructor
 @Configuration(proxyBeanMethods = false)
 public class EquipmentJobScheduler {
@@ -436,7 +436,7 @@ SpringKafkaEventListener -> ListenerContainer: success
 ```java
 @Slf4j
 @Component
-@DisableForIT // Disable Kafka Listener for integration tests
+@DisableForLocalIT // Disable Kafka Listener for integration tests
 @RequiredArgsConstructor
 public class SpringKafkaEventListener {
     private final EventConsumer eventConsumer;

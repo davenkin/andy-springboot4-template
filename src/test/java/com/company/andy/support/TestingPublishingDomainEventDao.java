@@ -1,6 +1,6 @@
 package com.company.andy.support;
 
-import com.company.andy.common.configuration.profile.EnableOnlyForIT;
+import com.company.andy.common.configuration.profile.EnableOnlyForLocalIT;
 import com.company.andy.common.event.DomainEvent;
 import com.company.andy.common.event.publish.PublishingDomainEventDao;
 import com.company.andy.common.tracing.TracingService;
@@ -15,7 +15,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Component
-@EnableOnlyForIT
+@EnableOnlyForLocalIT
 public class TestingPublishingDomainEventDao extends PublishingDomainEventDao {
     private final static Set<String> serializationTestedDomainEvents = new HashSet<>();
     private final ObjectMapper objectMapper;

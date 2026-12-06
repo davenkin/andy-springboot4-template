@@ -1,6 +1,6 @@
 package com.company.andy.common.configuration;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import net.javacrumbs.shedlock.spring.annotation.EnableSchedulerLock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -11,7 +11,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 // Disabled for integration tests,
 // as we don't want to run scheduled tasks in integration tests.
 
-@DisableForIT
+@DisableForLocalIT
 @EnableScheduling
 @Configuration(proxyBeanMethods = false)
 @EnableSchedulerLock(defaultLockAtMostFor = "PT24H", defaultLockAtLeastFor = "PT10S")

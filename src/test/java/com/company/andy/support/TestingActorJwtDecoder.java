@@ -1,6 +1,6 @@
 package com.company.andy.support;
 
-import com.company.andy.common.configuration.profile.EnableOnlyForIT;
+import com.company.andy.common.configuration.profile.EnableOnlyForLocalIT;
 import com.company.andy.common.configuration.property.CommonProperties;
 import com.company.andy.common.model.actor.Actor;
 import com.company.andy.common.model.actor.DeviceActor;
@@ -29,7 +29,7 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 @Slf4j
 @Component
 @NullMarked
-@EnableOnlyForIT
+@EnableOnlyForLocalIT
 @RequiredArgsConstructor
 public class TestingActorJwtDecoder implements JwtDecoder {
     private final ObjectMapper objectMapper;

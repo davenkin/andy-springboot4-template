@@ -1,6 +1,6 @@
 package com.company.andy.feature.maintenance.scheduledjob;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.model.actor.Actor;
 import com.company.andy.common.security.CurrentActorService;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +15,7 @@ import static net.javacrumbs.shedlock.core.LockAssert.assertLocked;
 // Scheduler delegates work to ScheduledJob.
 
 @Slf4j
-@DisableForIT
+@DisableForLocalIT
 @RequiredArgsConstructor
 @Configuration(proxyBeanMethods = false)
 public class MaintenanceRecordJobScheduler {

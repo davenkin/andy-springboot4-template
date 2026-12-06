@@ -1,6 +1,6 @@
 package com.company.andy.common.configuration;
 
-import com.company.andy.common.configuration.profile.DisableForIT;
+import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.security.JwtRelayRestClientRequestInterceptor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,7 +16,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 // Disabled for integration tests,
 // as we don't want to make real api calls to external systems in integration tests.
 
-@DisableForIT
+@DisableForLocalIT
 @Configuration(proxyBeanMethods = false)
 public class RestClientConfiguration {
 
