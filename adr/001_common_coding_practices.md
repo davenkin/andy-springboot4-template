@@ -294,11 +294,12 @@ public class EquipmentCreatedAnotherEventHandler extends AbstractEventHandler<Eq
 assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID));
 ```
 
-- For testing, when assert some conditions that happens asynchronously, such as cache eviction, you can
-  use [PollingAssertion](../src/test/java/com/company/andy/support/PollingAssertion.java) to poll and then assert:
+- For testing conditions that happen asynchronously, such as cache eviction, use
+  [Awaitility](https://github.com/awaitility/awaitility) to poll and assert:
 
 ```java
-PollingAssertionpollAssert().run(() -> assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
+await().atMost(ofMillis(2000))
+    .untilAsserted(() -> assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
 ```
 
 - [Mongock](https://mongock.io/) is used for database migration, please refer

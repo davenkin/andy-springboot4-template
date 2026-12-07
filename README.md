@@ -24,7 +24,12 @@ todo:
 - 文档说明，ContextPropagatingTaskDecorator需要和    public TaskExecutorConfiguration() {
   ContextRegistry.getInstance().registerThreadLocalAccessor(new Slf4jThreadLocalAccessor());
   }一起工作，然后SecurityContextHolderThreadLocalAccessor自动被添加，因此在开启线程时MDC和SecurityContextHolder都会被传递到新线程中
-
+- 文档说明ContextPropagatingTaskDecorator会处理以下：
+  - MDC
+  - SecurityContextHolder
+  - Observation
+- 文档说明，threadlocal的actor仅仅用于domainevent的raisedBy，聚合根对象的creator的统一填入，业务代码不应该直接从threadlocal中获取actor。对于API请求而言，如果需要actor，可以从controller中获取actor，并传入application service。
+- 文档说明，scheduler和event handler会将actor置入到threadlocal中
 ## Introduction
 
 This is a template Spring Boot 4 project with the following features:

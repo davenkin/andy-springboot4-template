@@ -31,7 +31,8 @@ import static com.company.andy.common.utils.Constants.ORG_EQUIPMENTS_CACHE;
 import static com.company.andy.feature.equipment.EquipmentTestFixture.randomCreateEquipmentCommand;
 import static com.company.andy.feature.equipment.EquipmentTestFixture.randomUpdateEquipmentNameCommand;
 import static com.company.andy.feature.maintenance.MaintenanceRecordTestFixture.randomCreateMaintenanceRecordCommand;
-import static com.company.andy.support.PollingAssertion.pollAssert;
+import static java.time.Duration.ofMillis;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
 
 @NullMarked
@@ -125,14 +126,17 @@ class EquipmentControllerTest extends IntegrationTest {
     void should_evict_org_equipment_summaries_cache_after_new_equipment_added() {
         // Prepare
         OrgActor actor = randomMemberActor();
-        pollAssert().run(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
+        await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
         equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
-        pollAssert().run(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
+        await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
         List<EquipmentSummary> equipmentSummaries = equipmentRepository.cachedEquipmentSummaries(actor.getOrgId()).summaries();
         assertNotNull(equipmentSummaries);
         List<EquipmentSummary> cachedEquipmentSummaries = equipmentRepository.cachedEquipmentSummaries(actor.getOrgId()).summaries();
         assertNotNull(cachedEquipmentSummaries);
-        pollAssert().run(() -> assertNotNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
+        await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNotNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
 
         // Execute
         // Create another equipment to evict the cache
@@ -143,7 +147,8 @@ class EquipmentControllerTest extends IntegrationTest {
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
 
         // Verify
-        pollAssert().run(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
+        await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
     }
 
     @Test

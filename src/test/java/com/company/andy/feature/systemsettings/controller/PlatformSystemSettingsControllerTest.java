@@ -17,7 +17,8 @@ import static com.company.andy.TestFixture.randomEmail;
 import static com.company.andy.TestFixture.randomSupervisorActor;
 import static com.company.andy.common.utils.Constants.SYSTEM_SETTINGS_CACHE;
 import static com.company.andy.feature.systemsettings.domain.SystemSettings.SYSTEM_SETTINGS_ID;
-import static com.company.andy.support.PollingAssertion.pollAssert;
+import static java.time.Duration.ofMillis;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.parallel.ExecutionMode.SAME_THREAD;
 
@@ -72,7 +73,8 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
                 .exchange().expectStatus().isOk()
                 .expectBody(QSystemSettings.class).returnResult().getResponseBody();
         assertNotNull(systemSettings);
-        pollAssert().run(() -> assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
+        await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
 
         // Execute
         UpdateSystemBaseSettingsCommand updateCommand = UpdateSystemBaseSettingsCommand.builder()
@@ -84,12 +86,14 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
                 .exchange().expectStatus().isOk();
 
         // Verify
-        pollAssert().run(() -> assertNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
+        await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
         QSystemSettings updatedCachedSettings = restTestClient.get()
                 .uri("/platform/system-settings").headers(authHeaderOf(actor))
                 .exchange().expectStatus().isOk()
                 .expectBody(QSystemSettings.class).returnResult().getResponseBody();
         assertNotNull(updatedCachedSettings);
-        pollAssert().run(() -> assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
+        await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
     }
 }
