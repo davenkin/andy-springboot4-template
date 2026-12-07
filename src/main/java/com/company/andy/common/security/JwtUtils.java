@@ -12,12 +12,12 @@ public class JwtUtils {
         return jwt.getClaimAsString(JWT_CLAIM_PREFERRED_USERNAME);
     }
 
-    public static String getJwtActorType(Jwt jwt) {
-        String actorType = jwt.getClaimAsString(JWT_CLAIM_ACTOR_TYPE);
-        if (isBlank(actorType)) {
-            throw new InvalidBearerTokenException("Cannot obtain actor_type from JWT.");
+    public static String getJwtPrincipalType(Jwt jwt) {
+        String principalType = jwt.getClaimAsString(JWT_CLAIM_PRINCIPAL_TYPE);
+        if (isBlank(principalType)) {
+            throw new InvalidBearerTokenException("Cannot obtain principal_type from JWT.");
         }
-        return actorType;
+        return principalType;
     }
 
     public static String getJwtClient(Jwt jwt) {

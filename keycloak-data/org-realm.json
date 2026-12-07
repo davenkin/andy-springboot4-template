@@ -435,7 +435,7 @@
     "emailVerified" : false,
     "attributes" : {
       "member_id" : [ "MBR1234567890" ],
-      "actor_type" : [ "MEMBER" ],
+      "principal_type" : [ "MEMBER" ],
       "org_id" : [ "ORG123456" ]
     },
     "enabled" : true,
@@ -734,7 +734,7 @@
       }
     }, {
       "id" : "2d4f1bb4-3ef7-49b1-aa5f-d02591ac0440",
-      "name" : "actor_type",
+      "name" : "principal_type",
       "protocol" : "openid-connect",
       "protocolMapper" : "oidc-hardcoded-claim-mapper",
       "consentRequired" : false,
@@ -745,7 +745,7 @@
         "id.token.claim" : "true",
         "lightweight.claim" : "false",
         "access.token.claim" : "true",
-        "claim.name" : "actor_type",
+        "claim.name" : "principal_type",
         "jsonType.label" : "String",
         "access.tokenResponse.claim" : "false"
       }
@@ -1162,18 +1162,18 @@
       }
     }, {
       "id" : "02506689-1ee0-4dae-887f-6412a1f67fb9",
-      "name" : "actor_type",
+      "name" : "principal_type",
       "protocol" : "openid-connect",
       "protocolMapper" : "oidc-usermodel-attribute-mapper",
       "consentRequired" : false,
       "config" : {
         "introspection.token.claim" : "true",
         "userinfo.token.claim" : "true",
-        "user.attribute" : "actor_type",
+        "user.attribute" : "principal_type",
         "id.token.claim" : "true",
         "lightweight.claim" : "false",
         "access.token.claim" : "true",
-        "claim.name" : "actor_type",
+        "claim.name" : "principal_type",
         "jsonType.label" : "String"
       }
     } ]

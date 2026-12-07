@@ -42,7 +42,7 @@ public class TestingActorJwtDecoder implements JwtDecoder {
         Jwt.Builder builder = Jwt.withTokenValue(actorToken)
                 .headers(h -> h.put("alg", "none"))
                 .subject(actor.getId())
-                .claim(JWT_CLAIM_ACTOR_TYPE, actor.getPrincipalType().name())
+                .claim(JWT_CLAIM_PRINCIPAL_TYPE, actor.getPrincipalType().name())
                 .issuedAt(Instant.now())
                 .expiresAt(Instant.now().plusSeconds(600));
 

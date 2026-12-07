@@ -38,8 +38,8 @@ public class JwtToPlatformActorAuthenticationTokenFilter extends AbstractJwtToAc
                     "Invalid JWT issuer: " + jwt.getIssuer() + ", platform api expects issuer: " + commonProperties.platformJwtIssuer());
         }
 
-        String actorType = getJwtActorType(jwt);
-        if (Objects.equals(actorType, SUPERVISOR.name())) {
+        String principalType = getJwtPrincipalType(jwt);
+        if (Objects.equals(principalType, SUPERVISOR.name())) {
             return new ActorAuthenticationToken(Actor.createSupervisorActor(
                     getJwtSupervisorId(jwt),
                     getJwtUserName(jwt),
@@ -47,7 +47,7 @@ public class JwtToPlatformActorAuthenticationTokenFilter extends AbstractJwtToAc
             ), Set.of(), jwt);
         }
 
-        if (Objects.equals(actorType, PLATFORM_SERVICE_CLIENT.name())) {
+        if (Objects.equals(principalType, PLATFORM_SERVICE_CLIENT.name())) {
             return new ActorAuthenticationToken(Actor.createPlatformServiceClientActor(
                     getJwtClient(jwt),
                     fromPlatformApiCall(request)
@@ -55,7 +55,7 @@ public class JwtToPlatformActorAuthenticationTokenFilter extends AbstractJwtToAc
         }
 
         throw new InvalidBearerTokenException(
-                "Invalid JWT actory type: " + actorType + ", platform api expects actor type: " + SUPERVISOR.name() + " or " +
+                "Invalid JWT principal type: " + principalType + ", platform api expects principal type: " + SUPERVISOR.name() + " or " +
                 PLATFORM_SERVICE_CLIENT.name());
     }
 }

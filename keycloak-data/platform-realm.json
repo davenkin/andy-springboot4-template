@@ -434,7 +434,7 @@
     "email" : "supervisor@example.com",
     "emailVerified" : false,
     "attributes" : {
-      "actor_type" : [ "SUPERVISOR" ],
+      "principal_type" : [ "SUPERVISOR" ],
       "supervisor_id" : [ "SUP1234567890" ]
     },
     "enabled" : true,
@@ -718,7 +718,7 @@
     "nodeReRegistrationTimeout" : -1,
     "protocolMappers" : [ {
       "id" : "2d18f027-241f-4e2c-89cc-e266c119683b",
-      "name" : "actor_type",
+      "name" : "principal_type",
       "protocol" : "openid-connect",
       "protocolMapper" : "oidc-hardcoded-claim-mapper",
       "consentRequired" : false,
@@ -729,7 +729,7 @@
         "id.token.claim" : "true",
         "lightweight.claim" : "false",
         "access.token.claim" : "true",
-        "claim.name" : "actor_type",
+        "claim.name" : "principal_type",
         "jsonType.label" : "String",
         "access.tokenResponse.claim" : "false"
       }
@@ -855,18 +855,18 @@
       }
     }, {
       "id" : "d0a36197-a31e-43a6-858c-fc1430ea851e",
-      "name" : "actor_type",
+      "name" : "principal_type",
       "protocol" : "openid-connect",
       "protocolMapper" : "oidc-usermodel-attribute-mapper",
       "consentRequired" : false,
       "config" : {
         "introspection.token.claim" : "true",
         "userinfo.token.claim" : "true",
-        "user.attribute" : "actor_type",
+        "user.attribute" : "principal_type",
         "id.token.claim" : "true",
         "lightweight.claim" : "false",
         "access.token.claim" : "true",
-        "claim.name" : "actor_type",
+        "claim.name" : "principal_type",
         "jsonType.label" : "String"
       }
     } ]

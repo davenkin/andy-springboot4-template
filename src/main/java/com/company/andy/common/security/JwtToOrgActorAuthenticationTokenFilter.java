@@ -56,9 +56,9 @@ public class JwtToOrgActorAuthenticationTokenFilter extends AbstractJwtToActorAu
     }
 
     private ActorAuthenticationToken createAuthenticationTokenForOrgJwtIssuer(Jwt jwt, HttpServletRequest request) {
-        String actorType = getJwtActorType(jwt);
+        String principalType = getJwtPrincipalType(jwt);
 
-        if (Objects.equals(actorType, MEMBER.name())) {
+        if (Objects.equals(principalType, MEMBER.name())) {
             return new ActorAuthenticationToken(Actor.createMemberActor(
                     getJwtMemberId(jwt),
                     getJwtUserName(jwt),
@@ -67,7 +67,7 @@ public class JwtToOrgActorAuthenticationTokenFilter extends AbstractJwtToActorAu
             ), Set.of(), jwt);
         }
 
-        if (Objects.equals(actorType, ORG_SERVICE_CLIENT.name())) {
+        if (Objects.equals(principalType, ORG_SERVICE_CLIENT.name())) {
             return new ActorAuthenticationToken(Actor.createOrgServiceClientActor(
                     getJwtClient(jwt),
                     getJwtOrgId(jwt),
@@ -75,14 +75,14 @@ public class JwtToOrgActorAuthenticationTokenFilter extends AbstractJwtToActorAu
             ), Set.of(), jwt);
         }
         throw new InvalidBearerTokenException(
-                "Invalid org actor type in JWT: " + actorType + " for org issuer, expected: " + MEMBER.name() + " or " +
+                "Invalid org principal type in JWT: " + principalType + " for org issuer, expected: " + MEMBER.name() + " or " +
                 ORG_SERVICE_CLIENT.name());
     }
 
     private ActorAuthenticationToken createAuthenticationTokenForPlatformJwtIssuer(Jwt jwt, HttpServletRequest request) {
-        String actorType = getJwtActorType(jwt);
+        String principalType = getJwtPrincipalType(jwt);
 
-        if (Objects.equals(actorType, SUPERVISOR.name())) {
+        if (Objects.equals(principalType, SUPERVISOR.name())) {
             return new ActorAuthenticationToken(Actor.createSupervisorActorForOrg(
                     getJwtSupervisorId(jwt),
                     getJwtUserName(jwt),
@@ -91,7 +91,7 @@ public class JwtToOrgActorAuthenticationTokenFilter extends AbstractJwtToActorAu
             ), Set.of(), jwt);
         }
 
-        if (Objects.equals(actorType, PLATFORM_SERVICE_CLIENT.name())) {
+        if (Objects.equals(principalType, PLATFORM_SERVICE_CLIENT.name())) {
             return new ActorAuthenticationToken(Actor.createPlatformServiceClientActorForOrg(
                     getJwtClient(jwt),
                     getOrgIdFromHeader(request),
@@ -99,7 +99,7 @@ public class JwtToOrgActorAuthenticationTokenFilter extends AbstractJwtToActorAu
             ), Set.of(), jwt);
         }
         throw new InvalidBearerTokenException(
-                "Invalid platform actor type in JWT: " + actorType + " for platform issuer, expected: " + SUPERVISOR.name() + " or " +
+                "Invalid platform principal type in JWT: " + principalType + " for platform issuer, expected: " + SUPERVISOR.name() + " or " +
                 PLATFORM_SERVICE_CLIENT.name());
     }
 

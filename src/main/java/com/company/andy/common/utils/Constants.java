@@ -26,7 +26,7 @@ public class Constants {
     // JWT
     public static final String JWT_CLAIM_PREFERRED_USERNAME = "preferred_username";
     public static final String JWT_CLAIM_AZP = "azp";
-    public static final String JWT_CLAIM_ACTOR_TYPE = "actor_type";
+    public static final String JWT_CLAIM_PRINCIPAL_TYPE = "principal_type";
     public static final String JWT_CLAIM_ORG_ID = "org_id";
     public static final String JWT_CLAIM_MEMBER_ID = "member_id";
     public static final String JWT_CLAIM_SUPERVISOR_ID = "supervisor_id";
