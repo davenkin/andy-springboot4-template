@@ -33,7 +33,7 @@ spring:
             client-id: test-platform-service-client-001
             client-secret: hw0lwxhz5M2cl3ncPE79geNEEIcPhNR2
             authorization-grant-type: client_credentials
-            scope: openid
+            scope[0]: openid
         provider:
           keycloak:
             issuer-uri: http://localhost:7125/realms/platform
