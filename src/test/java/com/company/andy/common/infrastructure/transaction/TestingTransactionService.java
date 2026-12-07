@@ -1,6 +1,5 @@
 package com.company.andy.common.infrastructure.transaction;
 
-import com.company.andy.common.model.actor.Actor;
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.equipment.command.EquipmentCommandService;
 import com.company.andy.feature.equipment.command.UpdateEquipmentHolderCommand;

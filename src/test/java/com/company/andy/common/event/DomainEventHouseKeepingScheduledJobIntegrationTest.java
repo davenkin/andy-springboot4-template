@@ -4,7 +4,6 @@ import com.company.andy.IntegrationTest;
 import com.company.andy.common.event.consume.ConsumingEvent;
 import com.company.andy.common.event.consume.ConsumingEventDao;
 import com.company.andy.common.event.publish.PublishingDomainEventDao;
-import com.company.andy.common.model.actor.Actor;
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.equipment.domain.event.EquipmentCreatedEvent;

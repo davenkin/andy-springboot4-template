@@ -21,6 +21,9 @@ todo:
 - 阐明actor子类的分类并不是什么科学方法，而是基于业务需求的经验终结，比如OrgActor。
 - 添加文档：对缓存的测试应该加入到集成测试中
 - 添加文档：RestClient应该如何进行集成测试，RestClient不能直接mock，而是应该mock proxyservice类
+- 文档说明，ContextPropagatingTaskDecorator需要和    public TaskExecutorConfiguration() {
+  ContextRegistry.getInstance().registerThreadLocalAccessor(new Slf4jThreadLocalAccessor());
+  }一起工作，然后SecurityContextHolderThreadLocalAccessor自动被添加，因此在开启线程时MDC和SecurityContextHolder都会被传递到新线程中
 
 ## Introduction
 
