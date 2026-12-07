@@ -1,6 +1,7 @@
 package com.company.andy.common.model.actor;
 
 import com.company.andy.IntegrationTest;
+import com.company.andy.common.security.ActorAuthenticationToken;
 import com.company.andy.common.security.CurrentActorService;
 import com.company.andy.common.utils.ResponseId;
 import com.company.andy.feature.equipment.domain.Equipment;
@@ -11,6 +12,7 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -81,6 +83,8 @@ public class ActorIntegrationTest extends IntegrationTest {
                 assertTrue(MDC.get("actor").contains(actor.getId()));
                 assertEquals(actor.getOrgId(), MDC.get("actorOrgId"));
                 assertNotNull(MDC.get("actorOrigin"));
+                ActorAuthenticationToken authentication = (ActorAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+                assertEquals(actor, authentication.getActor());
             }, threadPoolTaskExecutor);
             future.join();
         });
@@ -97,6 +101,8 @@ public class ActorIntegrationTest extends IntegrationTest {
                 assertTrue(MDC.get("actor").contains(actor.getId()));
                 assertEquals(actor.getOrgId(), MDC.get("actorOrgId"));
                 assertNotNull(MDC.get("actorOrigin"));
+                ActorAuthenticationToken authentication = (ActorAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
+                assertEquals(actor, authentication.getActor());
             }, applicationTaskExecutor);
             future.join();
         });
