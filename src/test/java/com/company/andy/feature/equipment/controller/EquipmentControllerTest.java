@@ -76,14 +76,14 @@ class EquipmentControllerTest extends IntegrationTest {
     @Test
     void should_update_equipment_name() {
         // Prepare
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
 
         // Execute
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         restTestClient.put()
-                .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(actor))
+                .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(orgActor))
                 .body(updateEquipmentNameCommand)
                 .exchange().expectStatus().isOk();
 
@@ -101,15 +101,15 @@ class EquipmentControllerTest extends IntegrationTest {
     @Test
     void update_equipment_name_should_also_sync_to_maintenance_records() {
         // Prepare
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                actor.getOrgId());
+                orgActor.getOrgId());
 
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         restTestClient.put()
-                .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(actor))
+                .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(orgActor))
                 .body(updateEquipmentNameCommand)
                 .exchange().expectStatus().isOk();
         EquipmentNameUpdatedEvent equipmentNameUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT,
@@ -125,41 +125,41 @@ class EquipmentControllerTest extends IntegrationTest {
     @Test
     void should_evict_org_equipment_summaries_cache_after_new_equipment_added() {
         // Prepare
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = randomMemberActor();
         await().atMost(ofMillis(2000))
-                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
-        equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
+                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
+        equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
         await().atMost(ofMillis(2000))
-                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
-        List<EquipmentSummary> equipmentSummaries = equipmentRepository.cachedEquipmentSummaries(actor.getOrgId()).summaries();
+                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
+        List<EquipmentSummary> equipmentSummaries = equipmentRepository.cachedEquipmentSummaries(orgActor.getOrgId()).summaries();
         assertNotNull(equipmentSummaries);
-        List<EquipmentSummary> cachedEquipmentSummaries = equipmentRepository.cachedEquipmentSummaries(actor.getOrgId()).summaries();
+        List<EquipmentSummary> cachedEquipmentSummaries = equipmentRepository.cachedEquipmentSummaries(orgActor.getOrgId()).summaries();
         assertNotNull(cachedEquipmentSummaries);
         await().atMost(ofMillis(2000))
-                .untilAsserted(() -> assertNotNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
+                .untilAsserted(() -> assertNotNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
 
         // Execute
         // Create another equipment to evict the cache
         restTestClient.post()
-                .uri("/equipments").headers(authHeaderOf(actor))
+                .uri("/equipments").headers(authHeaderOf(orgActor))
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
 
         // Verify
         await().atMost(ofMillis(2000))
-                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(actor.getOrgId())));
+                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
     }
 
     @Test
     void should_delete_equipment() {
         // Prepare
-        OrgActor actor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
+        OrgActor orgActor = randomMemberActor();
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
         assertTrue(equipmentRepository.exists(equipmentId));
 
         // Execute
-        restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(authHeaderOf(actor)).exchange().expectStatus().isOk();
+        restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(authHeaderOf(orgActor)).exchange().expectStatus().isOk();
 
         // Verify
         assertFalse(equipmentRepository.exists(equipmentId));
@@ -170,14 +170,14 @@ class EquipmentControllerTest extends IntegrationTest {
     @Test
     void delete_equipment_should_also_delete_its_maintenance_records() {
         // Prepare
-        OrgActor actor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
+        OrgActor orgActor = randomMemberActor();
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                actor.getOrgId());
+                orgActor.getOrgId());
         assertTrue(maintenanceRecordRepository.exists(maintenanceRecordId));
 
         // Execute
-        restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(authHeaderOf(actor)).exchange().expectStatus().isOk();
+        restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(authHeaderOf(orgActor)).exchange().expectStatus().isOk();
 
         // Verify
         EquipmentDeletedEvent equipmentDeletedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_DELETED_EVENT, EquipmentDeletedEvent.class);
@@ -189,13 +189,13 @@ class EquipmentControllerTest extends IntegrationTest {
     @Test
     void should_page_equipments() {
         // Prepare
-        OrgActor actor = randomMemberActor();
-        IntStream.range(0, 20).forEach(_ -> equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId()));
+        OrgActor orgActor = randomMemberActor();
+        IntStream.range(0, 20).forEach(_ -> equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor));
 
         // Execute
         PageEquipmentsQuery query = PageEquipmentsQuery.builder().pageSize(12).build();
         PagedResponse<QPagedEquipment> equipments = restTestClient.post()
-                .uri("/equipments/paged").headers(authHeaderOf(actor))
+                .uri("/equipments/paged").headers(authHeaderOf(orgActor))
                 .body(query)
                 .exchange().expectStatus().isOk()
                 .expectBody(new ParameterizedTypeReference<PagedResponse<QPagedEquipment>>() {

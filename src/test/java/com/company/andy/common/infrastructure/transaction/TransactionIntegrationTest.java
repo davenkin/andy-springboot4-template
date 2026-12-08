@@ -29,15 +29,15 @@ class TransactionIntegrationTest extends IntegrationTest {
 
     @Test
     void transaction_should_cover_both_aggregate_root_and_domain_event() {
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         CreateEquipmentCommand createAnotherEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());
-        equipmentCommandService.createEquipment(createAnotherEquipmentCommand, actor.getOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
+        equipmentCommandService.createEquipment(createAnotherEquipmentCommand, orgActor.getOrgId(), orgActor);
 
         UpdateEquipmentNameCommand updateEquipmentNameCommand = new UpdateEquipmentNameCommand(createAnotherEquipmentCommand.name());
         assertThrows(ServiceException.class,
-                () -> equipmentCommandService.updateEquipmentName(equipmentId, updateEquipmentNameCommand, actor.getOrgId()));
+                () -> equipmentCommandService.updateEquipmentName(equipmentId, updateEquipmentNameCommand, orgActor.getOrgId()));
 
         assertEquals(createEquipmentCommand.name(), equipmentRepository.byId(equipmentId).getName());
         assertNull(latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT, EquipmentNameUpdatedEvent.class));
@@ -45,15 +45,15 @@ class TransactionIntegrationTest extends IntegrationTest {
 
     @Test
     void should_rollback_for_exception_thrown_within_same_transaction() {
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         UpdateEquipmentHolderCommand updateEquipmentHolderCommand = randomUpdateEquipmentHolderCommand();
 
         assertThrows(RuntimeException.class, () -> testingTransactionService.throwExceptionWithTransaction(equipmentId,
                 updateEquipmentNameCommand,
-                updateEquipmentHolderCommand, actor));
+                updateEquipmentHolderCommand, orgActor));
 
         Equipment dbEquipment = equipmentRepository.byId(equipmentId);
         assertNotEquals(updateEquipmentNameCommand.name(), dbEquipment.getName());
@@ -63,15 +63,16 @@ class TransactionIntegrationTest extends IntegrationTest {
 
     @Test
     void should_not_rollback_for_exception_thrown_without_transaction() {
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         UpdateEquipmentHolderCommand updateEquipmentHolderCommand = randomUpdateEquipmentHolderCommand();
 
         assertThrows(RuntimeException.class, () -> testingTransactionService.throwExceptionAtTheEndWithoutTransaction(equipmentId,
                 updateEquipmentNameCommand,
-                updateEquipmentHolderCommand, actor));
+                updateEquipmentHolderCommand,
+                orgActor));
 
         Equipment dbEquipment = equipmentRepository.byId(equipmentId);
         assertEquals(updateEquipmentNameCommand.name(), dbEquipment.getName());

@@ -47,13 +47,13 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_create_maintenance_record() {
         // Prepare
-        OrgActor actor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
+        OrgActor orgActor = randomMemberActor();
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
 
         // Execute
         CreateMaintenanceRecordCommand createCommand = randomCreateMaintenanceRecordCommand(equipmentId);
         String maintenanceRecordId = restTestClient.post()
-                .uri("/maintenance-records").headers(authHeaderOf(actor))
+                .uri("/maintenance-records").headers(authHeaderOf(orgActor))
                 .body(createCommand)
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -74,13 +74,13 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void created_maintenance_record_should_update_count_on_equipment() {
         // Prepare
-        OrgActor actor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
+        OrgActor orgActor = randomMemberActor();
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
         assertEquals(0, equipmentRepository.byId(equipmentId).getMaintenanceRecordCount());
 
         // Execute
         String maintenanceRecordId = restTestClient.post()
-                .uri("/maintenance-records").headers(authHeaderOf(actor))
+                .uri("/maintenance-records").headers(authHeaderOf(orgActor))
                 .body(randomCreateMaintenanceRecordCommand(equipmentId))
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -96,10 +96,10 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_delete_maintenance_record() {
         // Prepare
-        OrgActor actor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
+        OrgActor orgActor = randomMemberActor();
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                actor.getOrgId());
+                orgActor.getOrgId());
         MaintenanceRecordCreatedEvent createdEvent = latestDomainEventFor(maintenanceRecordId,
                 MAINTENANCE_RECORD_CREATED_EVENT,
                 MaintenanceRecordCreatedEvent.class);
@@ -107,7 +107,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
         assertEquals(1, equipmentRepository.byId(equipmentId).getMaintenanceRecordCount());
 
         // Execute
-        restTestClient.delete().uri("/maintenance-records/{id}", maintenanceRecordId).headers(authHeaderOf(actor))
+        restTestClient.delete().uri("/maintenance-records/{id}", maintenanceRecordId).headers(authHeaderOf(orgActor))
                 .exchange().expectStatus().isOk();
 
         // Verify
@@ -124,12 +124,12 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_page_maintenance_records() {
         // Prepare
-        OrgActor actor = randomMemberActor();
-        Consumer<HttpHeaders> authHeader = authHeaderOf(actor);
+        OrgActor orgActor = randomMemberActor();
+        Consumer<HttpHeaders> authHeader = authHeaderOf(orgActor);
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
         IntStream.range(0, 20)
-                .forEach(_ -> maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), actor.getOrgId()));
+                .forEach(_ -> maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor.getOrgId()));
 
         // Execute
         PageMaintenanceRecordsQuery query = PageMaintenanceRecordsQuery.builder().pageSize(12).build();

@@ -36,11 +36,11 @@ class DomainEventPublisherIntegrationTest extends IntegrationTest {
 
     @Test
     void should_publish_domain_events() {
-        OrgActor actor = TestFixture.randomMemberActor();
-        String arId1 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), actor.getOrgId());
-        String arId2 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), actor.getOrgId());
-        String arId3 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), actor.getOrgId());
-        String arId4 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), actor.getOrgId());
+        OrgActor orgActor = TestFixture.randomMemberActor();
+        String arId1 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), orgActor.getOrgId(), orgActor);
+        String arId2 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), orgActor.getOrgId(), orgActor);
+        String arId3 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), orgActor.getOrgId(), orgActor);
+        String arId4 = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), orgActor.getOrgId(), orgActor);
 
         EquipmentCreatedEvent event1 = latestDomainEventFor(arId1, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
         EquipmentCreatedEvent event2 = latestDomainEventFor(arId2, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
@@ -66,8 +66,8 @@ class DomainEventPublisherIntegrationTest extends IntegrationTest {
 
     @Test
     void should_fail_publish_domain_events_with_max_of_3_attempts() {
-        OrgActor actor = TestFixture.randomMemberActor();
-        String arId = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), actor.getOrgId());
+        OrgActor orgActor = TestFixture.randomMemberActor();
+        String arId = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), orgActor.getOrgId(), orgActor);
         EquipmentCreatedEvent event = latestDomainEventFor(arId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
         domainEventSender.throwExceptionFor(event.getId());
 
@@ -95,8 +95,8 @@ class DomainEventPublisherIntegrationTest extends IntegrationTest {
 
     @Test
     void should_publish_successfully_if_sender_recovered() {
-        OrgActor actor = TestFixture.randomMemberActor();
-        String arId = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), actor.getOrgId());
+        OrgActor orgActor = TestFixture.randomMemberActor();
+        String arId = equipmentCommandService.createEquipment(CreateEquipmentCommand.builder().name(randomEquipmentName()).build(), orgActor.getOrgId(), orgActor);
         EquipmentCreatedEvent event = latestDomainEventFor(arId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
 
         domainEventSender.throwExceptionFor(event.getId());

@@ -1,5 +1,6 @@
 package com.company.andy.feature.equipment.command;
 
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.equipment.domain.EquipmentDomainService;
 import com.company.andy.feature.equipment.domain.EquipmentFactory;
@@ -21,8 +22,8 @@ public class EquipmentCommandService {
     private final EquipmentDomainService equipmentDomainService;
 
     @Transactional
-    public String createEquipment(CreateEquipmentCommand command, String orgId) {
-        Equipment equipment = equipmentFactory.create(command.name(), orgId);
+    public String createEquipment(CreateEquipmentCommand command, String orgId, OrgActor orgActor) {
+        Equipment equipment = equipmentFactory.create(command.name(), orgActor.getOrgId());
         equipmentRepository.save(equipment);
         log.info("Created Equipment[{}].", equipment.getId());
         return equipment.getId();
