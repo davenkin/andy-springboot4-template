@@ -1,5 +1,6 @@
 package com.company.andy.common.model.actor;
 
+import com.company.andy.common.security.CurrentActorService;
 import org.junit.jupiter.api.Test;
 
 import static com.company.andy.TestFixture.*;
@@ -166,6 +167,14 @@ class ActorTest {
         assertEquals(ANONYMOUS, actor.getPrincipalType());
         assertNotNull(actor.getOrigin());
         assertNotNull(actor.getCreatedAt());
+    }
+
+    @Test
+    void should_not_run_with_actor_if_actor_is_already_set_for_current_thread() {
+        CurrentActorService.setActor(randomMemberActor());
+        assertThrows(RuntimeException.class, () -> CurrentActorService.runWithActor(randomMemberActor(), () -> {
+        }));
+        CurrentActorService.clearActor();
     }
 
 }

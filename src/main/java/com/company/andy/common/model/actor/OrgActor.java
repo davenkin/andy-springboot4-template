@@ -3,6 +3,7 @@ package com.company.andy.common.model.actor;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 import java.util.function.Consumer;
 
@@ -12,6 +13,7 @@ import static com.company.andy.common.utils.CommonUtils.requireNonBlank;
 import static lombok.AccessLevel.PRIVATE;
 
 @Getter
+@ToString(callSuper = true)
 @NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator)
 public class OrgActor extends Actor {
     private String orgId;

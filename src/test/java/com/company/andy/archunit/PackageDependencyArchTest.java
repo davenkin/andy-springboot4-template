@@ -1,5 +1,8 @@
 package com.company.andy.archunit;
 
+import com.company.andy.common.model.actor.DeviceActor;
+import com.company.andy.common.model.actor.OrgActor;
+import com.company.andy.common.model.actor.PlatformActor;
 import com.company.andy.common.security.CurrentActorService;
 import com.fasterxml.jackson.annotation.*;
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests;
@@ -61,6 +64,16 @@ class PackageDependencyArchTest {
                     CurrentActorService.class
             )
             .because("CurrentActorService is only used at the framework level, our own feature code should not be directly coupled to it.");
+
+
+    @ArchTest
+    static final ArchRule domain_model_should_not_depend_on_concrete_actor = noClasses()
+            .that().resideInAnyPackage("..com.company.andy.feature..domain..")
+            .should().dependOnClassesThat()
+            .belongToAnyOf(
+                    OrgActor.class, DeviceActor.class, PlatformActor.class
+            )
+            .because("Domain model should not depend on concrete Actor classes, it should only depend on the abstract Actor class.");
 
 
     @ArchTest

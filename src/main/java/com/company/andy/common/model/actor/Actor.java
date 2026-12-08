@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import lombok.experimental.FieldNameConstants;
 
 import java.time.Instant;
@@ -25,6 +26,7 @@ import static lombok.AccessLevel.PROTECTED;
 })
 
 @Getter
+@ToString
 @FieldNameConstants
 @NoArgsConstructor(access = PROTECTED)
 public abstract class Actor {
