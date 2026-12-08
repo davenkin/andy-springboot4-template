@@ -20,7 +20,7 @@ public class DistributedLockIntegrationTest extends IntegrationTest {
     private LockingTaskExecutor lockingTaskExecutor;
 
     @Test
-    void should_execute_with_lock_and_not_execute_further() {
+    void distributed_lock_should_prevent_concurrent_execution() {
         AtomicInteger counter = new AtomicInteger(0);
         LockConfiguration lockConfiguration = new LockConfiguration(now(), secure().nextAlphanumeric(10), ofMinutes(5), ofMillis(2000));
         lockingTaskExecutor.executeWithLock((Runnable) () -> counter.addAndGet(1), lockConfiguration);

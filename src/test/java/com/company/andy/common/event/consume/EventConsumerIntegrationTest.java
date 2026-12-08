@@ -7,6 +7,7 @@ import com.company.andy.feature.equipment.domain.EquipmentRepository;
 import com.company.andy.feature.equipment.domain.event.EquipmentCreatedEvent;
 import com.company.andy.feature.equipment.domain.event.EquipmentHolderUpdatedEvent;
 import com.company.andy.feature.equipment.domain.event.EquipmentNameUpdatedEvent;
+import com.company.andy.feature.equipment.domain.event.EquipmentStatusUpdatedEvent;
 import com.company.andy.feature.maintenance.command.CreateMaintenanceRecordCommand;
 import com.company.andy.feature.maintenance.command.MaintenanceRecordCommandService;
 import com.company.andy.feature.maintenance.domain.event.MaintenanceRecordCreatedEvent;
@@ -63,7 +64,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
     private EquipmentRepository equipmentRepository;
 
     @Test
-    void handlers_should_only_handle_events_that_can_be_handled() {
+    void handlers_should_only_handle_events_that_they_can_handle() {
         OrgActor actor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
         EquipmentCreatedEvent createdEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
@@ -115,7 +116,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void should_record_consumed_or_not_if_handler_throws_exception() {
+    void should_record_consumed_status_for_handlers() {
         OrgActor actor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
         equipmentCommandService.updateEquipmentHolder(equipmentId, randomUpdateEquipmentHolderCommand(), actor.getOrgId());
@@ -160,7 +161,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void should_not_run_for_duplicated_event_for_non_idempotent_handler() {
+    void should_not_run_handle_duplicated_event_for_non_idempotent_handler() {
         OrgActor actor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
         EquipmentCreatedEvent createdEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
@@ -176,7 +177,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void should_run_for_duplicated_event_for_idempotent_handler() {
+    void should_run_handle_duplicated_event_for_idempotent_handler() {
         OrgActor actor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.getOrgId());
         EquipmentCreatedEvent createdEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
@@ -206,5 +207,6 @@ class EventConsumerIntegrationTest extends IntegrationTest {
         eventConsumer.consumeDomainEvent(maintenanceRecordCreatedEvent);
 
         assertEquals(createMaintenanceRecordCommand.status(), equipmentRepository.byId(equipmentId).getStatus());
+        assertNotNull(latestDomainEventFor(equipmentId, EQUIPMENT_STATUS_UPDATED_EVENT, EquipmentStatusUpdatedEvent.class));
     }
 }

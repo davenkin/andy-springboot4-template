@@ -28,7 +28,7 @@ class AggregateRootArchTest {
             .and(areConcreteClasses())
             .should()
             .beAnnotatedWith(TypeAlias.class)
-            .because("Concrete AggregateRoots should be annotated with @TypeAlias as otherwise the class FQCN will be used as type information and stored in database, which does not survive repackaging.");
+            .because("Concrete AggregateRoots should be annotated with @TypeAlias as otherwise the class FQCN will be used as type information and stored in database, which does not survive IDE refactoring.");
 
     @ArchTest
     static final ArchRule concrete_aggregate_root_should_have_private_no_arg_constructor = classes()

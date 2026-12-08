@@ -28,7 +28,7 @@ class TransactionIntegrationTest extends IntegrationTest {
     private EquipmentCommandService equipmentCommandService;
 
     @Test
-    void transaction_should_work_for_aggregate_root_and_domain_event() {
+    void transaction_should_cover_both_aggregate_root_and_domain_event() {
         OrgActor actor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         CreateEquipmentCommand createAnotherEquipmentCommand = randomCreateEquipmentCommand();
@@ -44,7 +44,7 @@ class TransactionIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void should_not_work_for_multiple_aggregate_roots_when_exception_thrown_with_transaction() {
+    void should_rollback_for_exception_thrown_within_same_transaction() {
         OrgActor actor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());
@@ -62,7 +62,7 @@ class TransactionIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void should_work_for_multiple_aggregate_roots_when_exception_thrown_at_the_end_without_transaction() {
+    void should_not_rollback_for_exception_thrown_without_transaction() {
         OrgActor actor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.getOrgId());

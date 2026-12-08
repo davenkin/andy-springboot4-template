@@ -11,7 +11,7 @@ import java.util.List;
 @Getter
 @Component
 @RequiredArgsConstructor
-public class TestingRetryService {
+public class TestingRetryableService {
     private final List<String> retryRecords = new ArrayList<>();
 
     @Retryable(multiplier = 1, delay = 100, maxRetries = 2)

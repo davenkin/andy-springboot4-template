@@ -11,20 +11,20 @@ import static org.junit.jupiter.api.Assertions.*;
 public class RetryableIntegrationTest extends IntegrationTest {
 
     @Autowired
-    private TestingRetryService testingRetryService;
+    private TestingRetryableService testingRetryableService;
 
     @Test
     public void retryable_should_work() {
         String record = RandomStringUtils.secure().nextAlphanumeric(10);
-        assertFalse(testingRetryService.getRetryRecords().contains(record));
+        assertFalse(testingRetryableService.getRetryRecords().contains(record));
 
         assertThrows(RuntimeException.class, () -> {
-            testingRetryService.retry(record);
+            testingRetryableService.retry(record);
         });
 
-        assertEquals(3, testingRetryService.getRetryRecords().size());
-        assertEquals(record, testingRetryService.getRetryRecords().get(0));
-        assertEquals(record, testingRetryService.getRetryRecords().get(1));
-        assertEquals(record, testingRetryService.getRetryRecords().get(2));
+        assertEquals(3, testingRetryableService.getRetryRecords().size());
+        assertEquals(record, testingRetryableService.getRetryRecords().get(0));
+        assertEquals(record, testingRetryableService.getRetryRecords().get(1));
+        assertEquals(record, testingRetryableService.getRetryRecords().get(2));
     }
 }

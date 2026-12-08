@@ -37,7 +37,7 @@ public class ActorIntegrationTest extends IntegrationTest {
     private TaskExecutor threadPoolTaskExecutor;
 
     @Test
-    void actor_should_be_recorded_in_aggregate_root() {
+    void actor_should_be_recorded_as_creator_in_aggregate_root() {
         OrgActor actor = randomMemberActor();
 
         String equipmentId = restTestClient.post()
@@ -56,7 +56,7 @@ public class ActorIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void actor_should_be_recorded_in_domain_events() {
+    void actor_should_be_recorded_as_raised_by_in_domain_events() {
         OrgActor actor = randomMemberActor();
 
         String equipmentId = restTestClient.post()
@@ -73,7 +73,7 @@ public class ActorIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void actor_should_be_passed_to_another_thread_by_thread_pool_task_executor() {
+    void actor_should_be_propagated_across_threads_for_thread_pool_task_executor() {
         OrgActor actor = randomMemberActor();
 
         runWithActor(actor, () -> {
@@ -91,7 +91,7 @@ public class ActorIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void actor_should_be_passed_to_another_thread_by_application_task_executor() {
+    void actor_should_be_propagated_across_threads_for_application_task_executor() {
         OrgActor actor = randomMemberActor();
 
         runWithActor(actor, () -> {

@@ -63,7 +63,7 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
     }
 
     @Test
-    void should_throw_exception_if_not_the_same_org() {
+    void should_throw_exception_if_ars_are_not_the_same_org() {
         Equipment equipment1 = equipmentFactory.create(randomEquipmentName(), randomMemberActor().getOrgId());
         Equipment equipment2 = equipmentFactory.create(randomEquipmentName(), randomMemberActor().getOrgId());
 
