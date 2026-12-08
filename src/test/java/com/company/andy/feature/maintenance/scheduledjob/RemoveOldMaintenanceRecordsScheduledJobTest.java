@@ -41,7 +41,7 @@ class RemoveOldMaintenanceRecordsScheduledJobTest extends IntegrationTest {
     void should_remove_old_maintenance_records() {
         // Prepare
         OrgActor orgActor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         CreateMaintenanceRecordCommand createMaintenanceRecordCommand = randomCreateMaintenanceRecordCommand(equipmentId);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor.getOrgId());
         String oldMaintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor.getOrgId());

@@ -22,7 +22,7 @@ public class EquipmentCommandService {
     private final EquipmentDomainService equipmentDomainService;
 
     @Transactional
-    public String createEquipment(CreateEquipmentCommand command, String orgId, OrgActor orgActor) {
+    public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor) {
         Equipment equipment = equipmentFactory.create(command.name(), orgActor.getOrgId());
         equipmentRepository.save(equipment);
         log.info("Created Equipment[{}].", equipment.getId());

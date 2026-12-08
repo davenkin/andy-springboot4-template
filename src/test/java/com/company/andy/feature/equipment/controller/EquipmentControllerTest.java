@@ -78,7 +78,7 @@ class EquipmentControllerTest extends IntegrationTest {
         // Prepare
         OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
 
         // Execute
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
@@ -103,7 +103,7 @@ class EquipmentControllerTest extends IntegrationTest {
         // Prepare
         OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
                 orgActor.getOrgId());
 
@@ -128,7 +128,7 @@ class EquipmentControllerTest extends IntegrationTest {
         OrgActor orgActor = randomMemberActor();
         await().atMost(ofMillis(2000))
                 .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
-        equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
+        equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         await().atMost(ofMillis(2000))
                 .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
         List<EquipmentSummary> equipmentSummaries = equipmentRepository.cachedEquipmentSummaries(orgActor.getOrgId()).summaries();
@@ -155,7 +155,7 @@ class EquipmentControllerTest extends IntegrationTest {
     void should_delete_equipment() {
         // Prepare
         OrgActor orgActor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         assertTrue(equipmentRepository.exists(equipmentId));
 
         // Execute
@@ -171,7 +171,7 @@ class EquipmentControllerTest extends IntegrationTest {
     void delete_equipment_should_also_delete_its_maintenance_records() {
         // Prepare
         OrgActor orgActor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
                 orgActor.getOrgId());
         assertTrue(maintenanceRecordRepository.exists(maintenanceRecordId));
@@ -190,7 +190,7 @@ class EquipmentControllerTest extends IntegrationTest {
     void should_page_equipments() {
         // Prepare
         OrgActor orgActor = randomMemberActor();
-        IntStream.range(0, 20).forEach(_ -> equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor));
+        IntStream.range(0, 20).forEach(_ -> equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor));
 
         // Execute
         PageEquipmentsQuery query = PageEquipmentsQuery.builder().pageSize(12).build();

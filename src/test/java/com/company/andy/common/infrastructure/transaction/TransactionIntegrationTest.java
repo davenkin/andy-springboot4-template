@@ -32,8 +32,8 @@ class TransactionIntegrationTest extends IntegrationTest {
         OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         CreateEquipmentCommand createAnotherEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
-        equipmentCommandService.createEquipment(createAnotherEquipmentCommand, orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
+        equipmentCommandService.createEquipment(createAnotherEquipmentCommand, orgActor);
 
         UpdateEquipmentNameCommand updateEquipmentNameCommand = new UpdateEquipmentNameCommand(createAnotherEquipmentCommand.name());
         assertThrows(ServiceException.class,
@@ -47,7 +47,7 @@ class TransactionIntegrationTest extends IntegrationTest {
     void should_rollback_for_exception_thrown_within_same_transaction() {
         OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         UpdateEquipmentHolderCommand updateEquipmentHolderCommand = randomUpdateEquipmentHolderCommand();
 
@@ -65,7 +65,7 @@ class TransactionIntegrationTest extends IntegrationTest {
     void should_not_rollback_for_exception_thrown_without_transaction() {
         OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         UpdateEquipmentHolderCommand updateEquipmentHolderCommand = randomUpdateEquipmentHolderCommand();
 

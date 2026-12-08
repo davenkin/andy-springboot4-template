@@ -48,7 +48,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     void should_create_maintenance_record() {
         // Prepare
         OrgActor orgActor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
 
         // Execute
         CreateMaintenanceRecordCommand createCommand = randomCreateMaintenanceRecordCommand(equipmentId);
@@ -75,7 +75,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     void created_maintenance_record_should_update_count_on_equipment() {
         // Prepare
         OrgActor orgActor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         assertEquals(0, equipmentRepository.byId(equipmentId).getMaintenanceRecordCount());
 
         // Execute
@@ -97,7 +97,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     void should_delete_maintenance_record() {
         // Prepare
         OrgActor orgActor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
                 orgActor.getOrgId());
         MaintenanceRecordCreatedEvent createdEvent = latestDomainEventFor(maintenanceRecordId,
@@ -127,7 +127,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
         OrgActor orgActor = randomMemberActor();
         Consumer<HttpHeaders> authHeader = authHeaderOf(orgActor);
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         IntStream.range(0, 20)
                 .forEach(_ -> maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor.getOrgId()));
 

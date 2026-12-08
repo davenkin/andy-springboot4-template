@@ -37,7 +37,7 @@ class ExternalMaintenanceRecordCreatedEventHandlerTest extends IntegrationTest {
         // Prepare
         OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.getOrgId(), orgActor);
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
 
         ExternalMaintenanceRecordCreatedEvent externalEvent = ExternalMaintenanceRecordCreatedEvent.builder()
                 .eventId(randomExternalEventId())

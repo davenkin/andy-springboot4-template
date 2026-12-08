@@ -45,7 +45,7 @@ public class EquipmentController {
     @Operation(summary = "Create an equipment")
     public ResponseId createEquipment(@RequestBody @Valid CreateEquipmentCommand command,
                                       @AuthenticationPrincipal @NotNull OrgActor orgActor) {
-        return new ResponseId(this.equipmentCommandService.createEquipment(command, orgActor.getOrgId(), orgActor));
+        return new ResponseId(this.equipmentCommandService.createEquipment(command, orgActor));
     }
 
     @Operation(summary = "Update an equipment's name")
