@@ -55,8 +55,8 @@ public class EquipmentController {
             @Parameter(description = "Id of the equipment")
             String equipmentId,
             @RequestBody @Valid UpdateEquipmentNameCommand command,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        this.equipmentCommandService.updateEquipmentName(equipmentId, command, actor.getOrgId());
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        this.equipmentCommandService.updateEquipmentName(equipmentId, command, orgActor);
     }
 
     @Operation(summary = "Update an equipment's holder")

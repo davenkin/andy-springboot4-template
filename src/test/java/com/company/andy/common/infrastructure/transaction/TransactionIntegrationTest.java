@@ -37,7 +37,7 @@ class TransactionIntegrationTest extends IntegrationTest {
 
         UpdateEquipmentNameCommand updateEquipmentNameCommand = new UpdateEquipmentNameCommand(createAnotherEquipmentCommand.name());
         assertThrows(ServiceException.class,
-                () -> equipmentCommandService.updateEquipmentName(equipmentId, updateEquipmentNameCommand, orgActor.getOrgId()));
+                () -> equipmentCommandService.updateEquipmentName(equipmentId, updateEquipmentNameCommand, orgActor));
 
         assertEquals(createEquipmentCommand.name(), equipmentRepository.byId(equipmentId).getName());
         assertNull(latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT, EquipmentNameUpdatedEvent.class));

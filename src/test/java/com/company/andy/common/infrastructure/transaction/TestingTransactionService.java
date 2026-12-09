@@ -18,9 +18,9 @@ public class TestingTransactionService {
             String equipmentId,
             UpdateEquipmentNameCommand nameCommand,
             UpdateEquipmentHolderCommand holderCommand,
-            OrgActor actor) {
-        equipmentCommandService.updateEquipmentName(equipmentId, nameCommand, actor.getOrgId());
-        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, actor.getOrgId());
+            OrgActor orgActor) {
+        equipmentCommandService.updateEquipmentName(equipmentId, nameCommand, orgActor);
+        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, orgActor.getOrgId());
         throw new RuntimeException("fake exception"); // mimic exception at the end of transaction flow
     }
 
@@ -28,9 +28,9 @@ public class TestingTransactionService {
             String equipmentId,
             UpdateEquipmentNameCommand nameCommand,
             UpdateEquipmentHolderCommand holderCommand,
-            OrgActor actor) {
-        equipmentCommandService.updateEquipmentName(equipmentId, nameCommand, actor.getOrgId());
-        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, actor.getOrgId());
+            OrgActor orgActor) {
+        equipmentCommandService.updateEquipmentName(equipmentId, nameCommand, orgActor);
+        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, orgActor.getOrgId());
         throw new RuntimeException("fake exception");
     }
 

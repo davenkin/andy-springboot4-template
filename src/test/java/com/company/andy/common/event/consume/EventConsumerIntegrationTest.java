@@ -83,7 +83,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
     void should_call_handlers_for_event_hierarchy() {
         OrgActor orgActor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
-        equipmentCommandService.updateEquipmentName(equipmentId, randomUpdateEquipmentNameCommand(), orgActor.getOrgId());
+        equipmentCommandService.updateEquipmentName(equipmentId, randomUpdateEquipmentNameCommand(), orgActor);
         EquipmentNameUpdatedEvent updatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT, EquipmentNameUpdatedEvent.class);
 
         eventConsumer.consumeDomainEvent(updatedEvent);

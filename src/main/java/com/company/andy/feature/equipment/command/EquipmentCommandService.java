@@ -30,8 +30,8 @@ public class EquipmentCommandService {
     }
 
     @Transactional
-    public void updateEquipmentName(String equipmentId, UpdateEquipmentNameCommand command, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
+    public void updateEquipmentName(String equipmentId, UpdateEquipmentNameCommand command, OrgActor orgActor) {
+        Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
         equipmentDomainService.updateEquipmentName(equipment, command.name());
         equipmentRepository.save(equipment);
         log.info("Updated name for Equipment[{}].", equipment.getId());
