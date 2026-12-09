@@ -71,8 +71,8 @@ public class EquipmentController {
     @Operation(summary = "Delete an equipment")
     @DeleteMapping("/{id}")
     public void deleteEquipment(@PathVariable("id") @NotBlank String equipmentId,
-                                @AuthenticationPrincipal @NotNull OrgActor actor) {
-        this.equipmentCommandService.deleteEquipment(equipmentId, actor.getOrgId());
+                                @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        this.equipmentCommandService.deleteEquipment(equipmentId, orgActor);
     }
 
     @Operation(summary = "Query equipments with pagination")

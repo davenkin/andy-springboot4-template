@@ -46,8 +46,8 @@ public class EquipmentCommandService {
     }
 
     @Transactional
-    public void deleteEquipment(String equipmentId, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
+    public void deleteEquipment(String equipmentId, OrgActor orgActor) {
+        Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
         equipment.onDelete();
         equipmentRepository.delete(equipment);
         log.info("Deleted Equipment[{}].", equipmentId);
