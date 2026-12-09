@@ -20,7 +20,7 @@ public class TestingTransactionService {
             UpdateEquipmentHolderCommand holderCommand,
             OrgActor orgActor) {
         equipmentCommandService.updateEquipmentName(equipmentId, nameCommand, orgActor);
-        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, orgActor.getOrgId());
+        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, orgActor);
         throw new RuntimeException("fake exception"); // mimic exception at the end of transaction flow
     }
 
@@ -30,7 +30,7 @@ public class TestingTransactionService {
             UpdateEquipmentHolderCommand holderCommand,
             OrgActor orgActor) {
         equipmentCommandService.updateEquipmentName(equipmentId, nameCommand, orgActor);
-        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, orgActor.getOrgId());
+        equipmentCommandService.updateEquipmentHolder(equipmentId, holderCommand, orgActor);
         throw new RuntimeException("fake exception");
     }
 

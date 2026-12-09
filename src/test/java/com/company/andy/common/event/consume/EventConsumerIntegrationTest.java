@@ -119,7 +119,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
     void should_record_consumed_status_for_handlers() {
         OrgActor orgActor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
-        equipmentCommandService.updateEquipmentHolder(equipmentId, randomUpdateEquipmentHolderCommand(), orgActor.getOrgId());
+        equipmentCommandService.updateEquipmentHolder(equipmentId, randomUpdateEquipmentHolderCommand(), orgActor);
         EquipmentHolderUpdatedEvent holderUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_HOLDER_UPDATED_EVENT,
                 EquipmentHolderUpdatedEvent.class);
 
@@ -145,7 +145,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
     void multiple_handlers_should_run_independently() {
         OrgActor orgActor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
-        equipmentCommandService.updateEquipmentHolder(equipmentId, randomUpdateEquipmentHolderCommand(), orgActor.getOrgId());
+        equipmentCommandService.updateEquipmentHolder(equipmentId, randomUpdateEquipmentHolderCommand(), orgActor);
         EquipmentHolderUpdatedEvent holderUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_HOLDER_UPDATED_EVENT,
                 EquipmentHolderUpdatedEvent.class);
 

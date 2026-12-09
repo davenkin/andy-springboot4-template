@@ -64,8 +64,8 @@ public class EquipmentController {
     public void updateEquipmentHolder(
             @PathVariable("id") @NotBlank String equipmentId,
             @RequestBody @Valid UpdateEquipmentHolderCommand command,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        this.equipmentCommandService.updateEquipmentHolder(equipmentId, command, actor.getOrgId());
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        this.equipmentCommandService.updateEquipmentHolder(equipmentId, command, orgActor);
     }
 
     @Operation(summary = "Delete an equipment")

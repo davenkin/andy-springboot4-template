@@ -38,8 +38,8 @@ public class EquipmentCommandService {
     }
 
     @Transactional
-    public void updateEquipmentHolder(String equipmentId, UpdateEquipmentHolderCommand command, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
+    public void updateEquipmentHolder(String equipmentId, UpdateEquipmentHolderCommand command, OrgActor orgActor) {
+        Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
         equipment.updateHolder(command.name());
         equipmentRepository.save(equipment);
         log.info("Updated holder for Equipment[{}].", equipment.getId());
