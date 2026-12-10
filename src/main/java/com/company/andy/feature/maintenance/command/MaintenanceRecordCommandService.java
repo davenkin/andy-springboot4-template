@@ -1,5 +1,6 @@
 package com.company.andy.feature.maintenance.command;
 
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecord;
@@ -22,8 +23,8 @@ public class MaintenanceRecordCommandService {
     private final EquipmentRepository equipmentRepository;
 
     @Transactional
-    public String createMaintenanceRecord(CreateMaintenanceRecordCommand command, String orgId) {
-        Equipment equipment = equipmentRepository.byId(command.equipmentId(), orgId);
+    public String createMaintenanceRecord(CreateMaintenanceRecordCommand command, OrgActor orgActor) {
+        Equipment equipment = equipmentRepository.byId(command.equipmentId(), orgActor.getOrgId());
         MaintenanceRecord record = maintenanceRecordFactory.create(equipment, command.status(), command.description());
         maintenanceRecordRepository.save(record);
         log.info("Created MaintenanceRecord[{}].", record.getId());
@@ -31,8 +32,8 @@ public class MaintenanceRecordCommandService {
     }
 
     @Transactional
-    public void deleteMaintenanceRecord(String maintenanceRecordId, String orgId) {
-        MaintenanceRecord maintenanceRecord = maintenanceRecordRepository.byId(maintenanceRecordId, orgId);
+    public void deleteMaintenanceRecord(String maintenanceRecordId, OrgActor orgActor) {
+        MaintenanceRecord maintenanceRecord = maintenanceRecordRepository.byId(maintenanceRecordId, orgActor.getOrgId());
         maintenanceRecord.onDelete();
         maintenanceRecordRepository.delete(maintenanceRecord);
         log.info("Deleted MaintenanceRecord[{}].", maintenanceRecordId);

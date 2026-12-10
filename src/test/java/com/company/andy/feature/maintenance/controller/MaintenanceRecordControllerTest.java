@@ -98,8 +98,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
         // Prepare
         OrgActor orgActor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
-        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                orgActor.getOrgId());
+        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor);
         MaintenanceRecordCreatedEvent createdEvent = latestDomainEventFor(maintenanceRecordId,
                 MAINTENANCE_RECORD_CREATED_EVENT,
                 MaintenanceRecordCreatedEvent.class);
@@ -129,7 +128,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         IntStream.range(0, 20)
-                .forEach(_ -> maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor.getOrgId()));
+                .forEach(_ -> maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor));
 
         // Execute
         PageMaintenanceRecordsQuery query = PageMaintenanceRecordsQuery.builder().pageSize(12).build();

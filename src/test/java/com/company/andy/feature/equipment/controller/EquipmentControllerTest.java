@@ -104,8 +104,7 @@ class EquipmentControllerTest extends IntegrationTest {
         OrgActor orgActor = randomMemberActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
-        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                orgActor.getOrgId());
+        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor);
 
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         restTestClient.put()
@@ -172,8 +171,7 @@ class EquipmentControllerTest extends IntegrationTest {
         // Prepare
         OrgActor orgActor = randomMemberActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
-        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                orgActor.getOrgId());
+        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor);
         assertTrue(maintenanceRecordRepository.exists(maintenanceRecordId));
 
         // Execute

@@ -201,7 +201,7 @@ class EventConsumerIntegrationTest extends IntegrationTest {
         assertNull(equipmentRepository.byId(equipmentId).getStatus());
 
         CreateMaintenanceRecordCommand createMaintenanceRecordCommand = randomCreateMaintenanceRecordCommand(equipmentId);
-        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor.getOrgId());
+        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor);
         MaintenanceRecordCreatedEvent maintenanceRecordCreatedEvent = latestDomainEventFor(maintenanceRecordId, MAINTENANCE_RECORD_CREATED_EVENT,
                 MaintenanceRecordCreatedEvent.class);
         eventConsumer.consumeDomainEvent(maintenanceRecordCreatedEvent);

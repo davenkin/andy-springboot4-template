@@ -39,31 +39,31 @@ public class MaintenanceRecordController {
     @PostMapping
     public ResponseId createMaintenanceRecord(
             @RequestBody @Valid CreateMaintenanceRecordCommand command,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        return new ResponseId(maintenanceRecordCommandService.createMaintenanceRecord(command, actor.getOrgId()));
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return new ResponseId(maintenanceRecordCommandService.createMaintenanceRecord(command, orgActor));
     }
 
     @Operation(summary = "Delete a maintenance record")
     @DeleteMapping("/{id}")
     public void deleteMaintenanceRecord(
             @PathVariable("id") @NotBlank String maintenanceRecordId,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        this.maintenanceRecordCommandService.deleteMaintenanceRecord(maintenanceRecordId, actor.getOrgId());
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        this.maintenanceRecordCommandService.deleteMaintenanceRecord(maintenanceRecordId, orgActor);
     }
 
     @Operation(summary = "Query maintenance records with pagination")
     @PostMapping("/paged")
     public PagedResponse<QPagedMaintenanceRecord> pageMaintenanceRecords(
             @RequestBody @Valid PageMaintenanceRecordsQuery query,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        return maintenanceRecordQueryService.pageMaintenanceRecords(query, actor.getOrgId());
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return maintenanceRecordQueryService.pageMaintenanceRecords(query, orgActor);
     }
 
     @Operation(summary = "Get a maintenance record's detail")
     @GetMapping("/{id}")
     public QDetailedMaintenanceRecord getMaintenanceRecordDetail(
             @PathVariable("id") @NotBlank String maintenanceRecordId,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        return maintenanceRecordQueryService.getMaintenanceRecordDetail(maintenanceRecordId, actor.getOrgId());
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return maintenanceRecordQueryService.getMaintenanceRecordDetail(maintenanceRecordId, orgActor);
     }
 }
