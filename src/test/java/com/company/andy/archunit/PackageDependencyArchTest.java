@@ -161,6 +161,13 @@ class PackageDependencyArchTest {
             .because("Don't use RestTemplate as it's deprecated, use RestClient instead.");
 
     @ArchTest
+    static final ArchRule should_not_use_http_exchange = noClasses()
+            .that().resideInAnyPackage("..com.company.andy..")
+            .should().dependOnClassesThat()
+            .haveFullyQualifiedName("org.springframework.web.service.annotation.HttpExchange")
+            .because("Don't use HttpExchange as RestClient is used for coding consistency.");
+
+    @ArchTest
     static final ArchRule only_s3_object_storage_service_can_depend_on_s3_client = classes()
             .that().haveFullyQualifiedName("software.amazon.awssdk.services.s3.S3Client")
             .should().onlyHaveDependentClassesThat().haveSimpleName("S3ObjectStorageService")
