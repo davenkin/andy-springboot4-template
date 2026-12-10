@@ -1,11 +1,14 @@
 package com.company.andy.feature.systemsettings.controller;
 
 import com.company.andy.common.configuration.profile.EnableOnlyForLocal;
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.systemsettings.query.QSystemSettings;
 import com.company.andy.feature.systemsettings.query.SystemSettingsQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,7 +27,7 @@ public class SystemSettingsController {
 
     @Operation(summary = "Get system settings")
     @GetMapping
-    public QSystemSettings getSystemSettings() {
-        return systemSettingsQueryService.getSystemSettings();
+    public QSystemSettings getSystemSettings(@AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return systemSettingsQueryService.getSystemSettings(orgActor);
     }
 }

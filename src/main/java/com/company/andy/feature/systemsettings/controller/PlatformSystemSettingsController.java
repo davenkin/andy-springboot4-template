@@ -1,6 +1,7 @@
 package com.company.andy.feature.systemsettings.controller;
 
 import com.company.andy.common.configuration.profile.EnableOnlyForLocal;
+import com.company.andy.common.model.actor.PlatformActor;
 import com.company.andy.feature.systemsettings.command.SystemSettingsCommandService;
 import com.company.andy.feature.systemsettings.command.UpdateSystemBaseSettingsCommand;
 import com.company.andy.feature.systemsettings.query.QSystemSettings;
@@ -8,7 +9,9 @@ import com.company.andy.feature.systemsettings.query.SystemSettingsQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,14 +30,13 @@ public class PlatformSystemSettingsController {
 
     @Operation(summary = "Get system settings")
     @GetMapping
-    public QSystemSettings getSystemSettings() {
-        return systemSettingsQueryService.getSystemSettings();
+    public QSystemSettings getSystemSettings(@AuthenticationPrincipal @NotNull PlatformActor platformActor) {
+        return systemSettingsQueryService.getSystemSettings(platformActor);
     }
 
     @Operation(summary = "Update system base settings")
     @PutMapping("/base-settings")
-    public void updateBaseSetting(
-            @RequestBody @Valid UpdateSystemBaseSettingsCommand command) {
-        systemSettingsCommandService.updateBaseSettings(command);
+    public void updateBaseSetting(@RequestBody @Valid UpdateSystemBaseSettingsCommand command, @AuthenticationPrincipal @NotNull PlatformActor platformActor) {
+        systemSettingsCommandService.updateBaseSettings(command, platformActor);
     }
 }
