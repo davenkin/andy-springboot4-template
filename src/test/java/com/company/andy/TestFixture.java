@@ -39,6 +39,14 @@ public class TestFixture {
         return "UNM" + RandomStringUtils.secure().nextAlphanumeric(5);
     }
 
+    public static String randomOrgName() {
+        return "ORG" + RandomStringUtils.secure().nextAlphanumeric(5);
+    }
+
+    public static String randomMemberName() {
+        return "MBR" + RandomStringUtils.secure().nextAlphanumeric(5);
+    }
+
     public static String randomOrgId() {
         return "ORG" + RandomStringUtils.secure().nextAlphanumeric(10);
     }

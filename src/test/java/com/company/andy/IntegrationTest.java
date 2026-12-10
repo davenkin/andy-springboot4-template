@@ -6,6 +6,11 @@ import com.company.andy.common.event.DomainEventType;
 import com.company.andy.common.event.consume.EventConsumer;
 import com.company.andy.common.event.publish.PublishingDomainEvent;
 import com.company.andy.common.model.actor.Actor;
+import com.company.andy.feature.member.domain.Member;
+import com.company.andy.feature.member.domain.MemberRepository;
+import com.company.andy.feature.organization.domain.Organization;
+import com.company.andy.feature.organization.domain.OrganizationRepository;
+import com.company.andy.support.TestOrgAndMember;
 import com.company.andy.support.TestingActiveProfilesResolver;
 import com.company.andy.support.testid.TestIdExtension;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +30,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.function.Consumer;
 
+import static com.company.andy.TestFixture.randomMemberName;
+import static com.company.andy.TestFixture.randomOrgName;
 import static com.company.andy.common.utils.CommonUtils.mongoConcatFields;
 import static com.company.andy.common.utils.CommonUtils.requireNonBlank;
 import static java.util.Base64.getEncoder;
@@ -66,6 +73,12 @@ public abstract class IntegrationTest {
     @Autowired
     protected CommonProperties commonProperties;
 
+    @Autowired
+    protected MemberRepository memberRepository;
+
+    @Autowired
+    OrganizationRepository organizationRepository;
+
     protected <T extends DomainEvent> T latestDomainEventFor(String arId, DomainEventType type, Class<T> eventClass) {
         requireNonBlank(arId, "arId must not be blank.");
         requireNonNull(type, "type must not be null.");
@@ -81,6 +94,14 @@ public abstract class IntegrationTest {
     // put the actor json as fake JWT bearer header to ensure end-to-end HTTP integration testing
     protected Consumer<HttpHeaders> authHeaderOf(Actor actor) {
         return headers -> headers.setBearerAuth(getEncoder().encodeToString(objectMapper.writeValueAsString(actor).getBytes()));
+    }
+
+    protected TestOrgAndMember createTestOrgAndMember() {
+        Organization organization = new Organization(randomOrgName());
+        Member member = new Member(randomMemberName(), organization.getId());
+        organizationRepository.save(organization);
+        memberRepository.save(member);
+        return new TestOrgAndMember(organization.getId(), organization.getName(), member.getId(), member.getName());
     }
 }
 

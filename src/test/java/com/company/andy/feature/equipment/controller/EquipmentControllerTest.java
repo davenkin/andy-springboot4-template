@@ -52,12 +52,12 @@ class EquipmentControllerTest extends IntegrationTest {
     @Test
     void should_create_equipment() {
         // Prepare
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
 
         // Execute
         ResponseId responseId = restTestClient.post()
-                .uri("/equipments").headers(authHeaderOf(actor))
+                .uri("/equipments").headers(authHeaderOf(orgActor))
                 .body(createEquipmentCommand)
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody();
@@ -66,7 +66,7 @@ class EquipmentControllerTest extends IntegrationTest {
         String equipmentId = responseId.id();
         Equipment equipment = equipmentRepository.byId(equipmentId);
         assertEquals(createEquipmentCommand.name(), equipment.getName());
-        assertEquals(actor.getOrgId(), equipment.getOrgId());
+        assertEquals(orgActor.getOrgId(), equipment.getOrgId());
 
         // Verify raised DomainEvent(s)
         EquipmentCreatedEvent equipmentCreatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);

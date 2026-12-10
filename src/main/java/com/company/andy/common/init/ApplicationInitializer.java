@@ -5,6 +5,8 @@ import com.company.andy.common.event.publish.PublishingDomainEvent;
 import com.company.andy.feature.demoreservation.domain.DemoReservation;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecord;
+import com.company.andy.feature.member.domain.Member;
+import com.company.andy.feature.organization.domain.Organization;
 import com.company.andy.feature.systemsettings.domain.SystemSettings;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +37,8 @@ public class ApplicationInitializer implements SmartLifecycle {
         createCollection(Equipment.class);
         createCollection(MaintenanceRecord.class);
         createCollection(DemoReservation.class);
+        createCollection(Member.class);
+        createCollection(Organization.class);
         log.info("All MongoDB collections are ready.");
     }
 
