@@ -6,6 +6,7 @@ import com.company.andy.common.event.DomainEventType;
 import com.company.andy.common.event.consume.EventConsumer;
 import com.company.andy.common.event.publish.PublishingDomainEvent;
 import com.company.andy.common.model.actor.Actor;
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.member.domain.Member;
 import com.company.andy.feature.member.domain.MemberRepository;
 import com.company.andy.feature.organization.domain.Organization;
