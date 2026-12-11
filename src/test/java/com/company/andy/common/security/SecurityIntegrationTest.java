@@ -54,7 +54,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(actor)).header(ORG_ID_HEADER, orgId)
+                .headers(bearerAuthHeaderOf(actor)).header(ORG_ID_HEADER, orgId)
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -68,7 +68,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(actor)).header(ORG_ID_HEADER, actor.getOrgId())
+                .headers(bearerAuthHeaderOf(actor)).header(ORG_ID_HEADER, actor.getOrgId())
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -83,7 +83,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(actor)).header(ORG_ID_HEADER, orgId)
+                .headers(bearerAuthHeaderOf(actor)).header(ORG_ID_HEADER, orgId)
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -97,7 +97,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
         restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(supervisorActor))
+                .headers(bearerAuthHeaderOf(supervisorActor))
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isUnauthorized();
     }
@@ -108,7 +108,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
         restTestClient.post()
                 .uri("/platform/demo-reservations/paged")
-                .headers(authHeaderOf(orgActor))
+                .headers(bearerAuthHeaderOf(orgActor))
                 .body(PageDemoReservationsQuery.builder().pageSize(12).build())
                 .exchange().expectStatus().isUnauthorized();
     }

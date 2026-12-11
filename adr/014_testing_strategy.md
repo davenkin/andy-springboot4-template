@@ -216,14 +216,14 @@ for each test method. You can use `TestIdContext` for implementing you own asser
 #### Faked authentication
 
 Authentication is faked
-by [IntegrationTest.authHeaderOf(Actor actor)](../src/test/java/com/company/andy/IntegrationTest.java)
+by [IntegrationTest.bearerAuthHeaderOf(Actor actor)](../src/test/java/com/company/andy/IntegrationTest.java)
 and [TestingActorJwtDecoder](../src/test/java/com/company/andy/support/TestingActorJwtDecoder.java). Reason:
 
 - We don't want to use the real public key for JWT validation, as that introduces dependencies on external Keycloak
   server
 - Simulates the real HTTP API calling process, other than just calling controller/service method directly
 
-In [IntegrationTest.authHeaderOf(Actor actor)](../src/test/java/com/company/andy/IntegrationTest.java), the current
+In [IntegrationTest.bearerAuthHeaderOf(Actor actor)](../src/test/java/com/company/andy/IntegrationTest.java), the current
 actor is been serialized into JSON string and put into `Authorization` header to mimic a JWT token, which is then sent
 to the controller API.
 Upon receiving the request,
@@ -249,7 +249,7 @@ parameter annotated with `@AuthenticationPrincipal`.
 
         // Execute
         ResponseId responseId = restTestClient.post()
-                .uri("/equipments").headers(authHeaderOf(orgActor))
+                .uri("/equipments").headers(bearerAuthHeaderOf(orgActor))
                 .body(createEquipmentCommand)
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody();
@@ -290,7 +290,7 @@ Controller API calling.
 
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         restTestClient.put()
-                .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(orgActor))
+                .uri("/equipments/{id}/name", equipmentId).headers(bearerAuthHeaderOf(orgActor))
                 .body(updateEquipmentNameCommand)
                 .exchange().expectStatus().isOk();
         EquipmentNameUpdatedEvent equipmentNameUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT,

@@ -62,7 +62,7 @@ class DemoReservationControllerTest extends IntegrationTest {
         // Execute
         PageDemoReservationsQuery query = PageDemoReservationsQuery.builder().pageSize(12).build();
         PagedResponse<QPagedDemoReservation> response = restTestClient.post()
-                .uri("/platform/demo-reservations/paged").headers(authHeaderOf(randomSupervisorActor()))
+                .uri("/platform/demo-reservations/paged").headers(bearerAuthHeaderOf(randomSupervisorActor()))
                 .body(query)
                 .exchange().expectStatus().isOk()
                 .expectBody(new ParameterizedTypeReference<PagedResponse<QPagedDemoReservation>>() {

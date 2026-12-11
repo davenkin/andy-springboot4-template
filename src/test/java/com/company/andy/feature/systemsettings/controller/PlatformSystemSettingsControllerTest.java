@@ -35,7 +35,7 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
 
         // Execute
         QSystemSettings qSystemSettings = restTestClient.get()
-                .uri("/platform/system-settings").headers(authHeaderOf(actor))
+                .uri("/platform/system-settings").headers(bearerAuthHeaderOf(actor))
                 .exchange().expectStatus().isOk()
                 .expectBody(QSystemSettings.class).returnResult().getResponseBody();
 
@@ -55,7 +55,7 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
 
         // Execute
         restTestClient.put()
-                .uri("/platform/system-settings/base-settings").headers(authHeaderOf(actor))
+                .uri("/platform/system-settings/base-settings").headers(bearerAuthHeaderOf(actor))
                 .body(updateCommand)
                 .exchange().expectStatus().isOk();
 
@@ -69,7 +69,7 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
         // Prepare
         Actor actor = randomSupervisorActor();
         QSystemSettings systemSettings = restTestClient.get()
-                .uri("/platform/system-settings").headers(authHeaderOf(actor))
+                .uri("/platform/system-settings").headers(bearerAuthHeaderOf(actor))
                 .exchange().expectStatus().isOk()
                 .expectBody(QSystemSettings.class).returnResult().getResponseBody();
         assertNotNull(systemSettings);
@@ -81,7 +81,7 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
                 .baseSettings(BaseSettings.builder().demoReservationNotificationEmails(List.of(randomEmail())).build())
                 .build();
         restTestClient.put()
-                .uri("/platform/system-settings/base-settings").headers(authHeaderOf(actor))
+                .uri("/platform/system-settings/base-settings").headers(bearerAuthHeaderOf(actor))
                 .body(updateCommand)
                 .exchange().expectStatus().isOk();
 
@@ -89,7 +89,7 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
         await().atMost(ofMillis(2000))
                 .untilAsserted(() -> assertNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
         QSystemSettings updatedCachedSettings = restTestClient.get()
-                .uri("/platform/system-settings").headers(authHeaderOf(actor))
+                .uri("/platform/system-settings").headers(bearerAuthHeaderOf(actor))
                 .exchange().expectStatus().isOk()
                 .expectBody(QSystemSettings.class).returnResult().getResponseBody();
         assertNotNull(updatedCachedSettings);

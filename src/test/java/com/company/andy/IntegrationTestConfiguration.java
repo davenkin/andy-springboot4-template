@@ -38,7 +38,7 @@ public class IntegrationTestConfiguration {
     }
 
     // override AuthenticationManagerResolver for oauth2 resource server,
-    // testingActorJwtDecoder works with IntegrationTest.authHeaderOf() to bypass the actual authentication but still maintain end-to-end HTTP integration testing
+    // testingActorJwtDecoder works with IntegrationTest.bearerAuthHeaderOf() to bypass the actual authentication but still maintain end-to-end HTTP integration testing
     @Bean
     public AuthenticationManagerResolver<HttpServletRequest> authenticationManagerResolver(TestingActorJwtDecoder testingActorJwtDecoder) {
         return (_) -> new ProviderManager(new JwtAuthenticationProvider(testingActorJwtDecoder));

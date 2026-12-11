@@ -58,7 +58,7 @@ class EquipmentControllerTest extends IntegrationTest {
 
     // Execute
     ResponseId responseId = restTestClient.post()
-        .uri("/equipments").headers(authHeaderOf(orgActor))
+        .uri("/equipments").headers(bearerAuthHeaderOf(orgActor))
         .body(createEquipmentCommand)
         .exchange().expectStatus().isCreated()
         .expectBody(ResponseId.class).returnResult().getResponseBody();
@@ -84,7 +84,7 @@ class EquipmentControllerTest extends IntegrationTest {
     // Execute
     UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
     restTestClient.put()
-        .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(orgActor))
+        .uri("/equipments/{id}/name", equipmentId).headers(bearerAuthHeaderOf(orgActor))
         .body(updateEquipmentNameCommand)
         .exchange().expectStatus().isOk();
 
@@ -110,7 +110,7 @@ class EquipmentControllerTest extends IntegrationTest {
 
     UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
     restTestClient.put()
-        .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(orgActor))
+        .uri("/equipments/{id}/name", equipmentId).headers(bearerAuthHeaderOf(orgActor))
         .body(updateEquipmentNameCommand)
         .exchange().expectStatus().isOk();
     EquipmentNameUpdatedEvent equipmentNameUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT,
@@ -142,7 +142,7 @@ class EquipmentControllerTest extends IntegrationTest {
     // Execute
     // Create another equipment to evict the cache
     restTestClient.post()
-        .uri("/equipments").headers(authHeaderOf(orgActor))
+        .uri("/equipments").headers(bearerAuthHeaderOf(orgActor))
         .body(randomCreateEquipmentCommand())
         .exchange().expectStatus().isCreated()
         .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -160,7 +160,7 @@ class EquipmentControllerTest extends IntegrationTest {
     assertTrue(equipmentRepository.exists(equipmentId));
 
     // Execute
-    restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(authHeaderOf(orgActor)).exchange().expectStatus().isOk();
+    restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(bearerAuthHeaderOf(orgActor)).exchange().expectStatus().isOk();
 
     // Verify
     assertFalse(equipmentRepository.exists(equipmentId));
@@ -178,7 +178,7 @@ class EquipmentControllerTest extends IntegrationTest {
     assertTrue(maintenanceRecordRepository.exists(maintenanceRecordId));
 
     // Execute
-    restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(authHeaderOf(orgActor)).exchange().expectStatus().isOk();
+    restTestClient.delete().uri("/equipments/{id}", equipmentId).headers(bearerAuthHeaderOf(orgActor)).exchange().expectStatus().isOk();
 
     // Verify
     EquipmentDeletedEvent equipmentDeletedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_DELETED_EVENT, EquipmentDeletedEvent.class);
@@ -196,7 +196,7 @@ class EquipmentControllerTest extends IntegrationTest {
     // Execute
     PageEquipmentsQuery query = PageEquipmentsQuery.builder().pageSize(12).build();
     PagedResponse<QPagedEquipment> equipments = restTestClient.post()
-        .uri("/equipments/paged").headers(authHeaderOf(orgActor))
+        .uri("/equipments/paged").headers(bearerAuthHeaderOf(orgActor))
         .body(query)
         .exchange().expectStatus().isOk()
         .expectBody(new ParameterizedTypeReference<PagedResponse<QPagedEquipment>>() {

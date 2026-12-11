@@ -19,7 +19,7 @@ class SystemSettingsControllerTest extends IntegrationTest {
 
         // Execute
         QSystemSettings qSystemSettings = restTestClient.get()
-                .uri("/system-settings").headers(authHeaderOf(orgActor))
+                .uri("/system-settings").headers(bearerAuthHeaderOf(orgActor))
                 .exchange().expectStatus().isOk()
                 .expectBody(QSystemSettings.class).returnResult().getResponseBody();
 

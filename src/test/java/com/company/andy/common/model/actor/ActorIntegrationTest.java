@@ -41,7 +41,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(orgActor))
+                .headers(bearerAuthHeaderOf(orgActor))
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -60,7 +60,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(orgActor))
+                .headers(bearerAuthHeaderOf(orgActor))
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();

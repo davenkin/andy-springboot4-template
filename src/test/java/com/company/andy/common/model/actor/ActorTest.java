@@ -1,6 +1,7 @@
 package com.company.andy.common.model.actor;
 
 import com.company.andy.common.security.CurrentActorService;
+import com.company.andy.feature.member.domain.Member;
 import org.junit.jupiter.api.Test;
 
 import static com.company.andy.TestFixture.*;
@@ -13,7 +14,7 @@ class ActorTest {
 
     @Test
     void should_create_member_actor() {
-        String memberId = randomMemberId();
+        String memberId = Member.newMemberId();
         String memberName = randomUserName();
         String orgId = randomOrgId();
 

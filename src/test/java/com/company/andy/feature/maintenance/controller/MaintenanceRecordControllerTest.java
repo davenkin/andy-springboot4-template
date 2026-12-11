@@ -52,7 +52,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
         // Execute
         CreateMaintenanceRecordCommand createCommand = randomCreateMaintenanceRecordCommand(equipmentId);
         String maintenanceRecordId = restTestClient.post()
-                .uri("/maintenance-records").headers(authHeaderOf(orgActor))
+                .uri("/maintenance-records").headers(bearerAuthHeaderOf(orgActor))
                 .body(createCommand)
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -79,7 +79,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
 
         // Execute
         String maintenanceRecordId = restTestClient.post()
-                .uri("/maintenance-records").headers(authHeaderOf(orgActor))
+                .uri("/maintenance-records").headers(bearerAuthHeaderOf(orgActor))
                 .body(randomCreateMaintenanceRecordCommand(equipmentId))
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
@@ -105,7 +105,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
         assertEquals(1, equipmentRepository.byId(equipmentId).getMaintenanceRecordCount());
 
         // Execute
-        restTestClient.delete().uri("/maintenance-records/{id}", maintenanceRecordId).headers(authHeaderOf(orgActor))
+        restTestClient.delete().uri("/maintenance-records/{id}", maintenanceRecordId).headers(bearerAuthHeaderOf(orgActor))
                 .exchange().expectStatus().isOk();
 
         // Verify
@@ -123,7 +123,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     void should_page_maintenance_records() {
         // Prepare
         OrgActor orgActor = createTestOrgAndMember().toOrgActor();
-        Consumer<HttpHeaders> authHeader = authHeaderOf(orgActor);
+        Consumer<HttpHeaders> authHeader = bearerAuthHeaderOf(orgActor);
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         IntStream.range(0, 20)

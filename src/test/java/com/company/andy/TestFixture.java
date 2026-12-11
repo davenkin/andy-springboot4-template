@@ -4,6 +4,7 @@ import com.company.andy.common.model.actor.Actor;
 import com.company.andy.common.model.actor.ActorOrigin;
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.model.actor.PlatformActor;
+import com.company.andy.feature.member.domain.Member;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.RandomUtils;
 
@@ -17,10 +18,6 @@ public class TestFixture {
 
     public static String randomDescription() {
         return RandomStringUtils.secure().nextAscii(20);
-    }
-
-    public static String randomMemberId() {
-        return "MBR" + RandomStringUtils.secure().nextAlphanumeric(10);
     }
 
     public static String randomServiceClientId() {
@@ -64,7 +61,7 @@ public class TestFixture {
     }
 
     public static OrgActor randomMemberActor() {
-        return Actor.createMemberActor(randomMemberId(), randomUserName(), randomOrgId(), RANDOM_ACTOR_ORIGIN);
+        return Actor.createMemberActor(Member.newMemberId(), randomUserName(), randomOrgId(), RANDOM_ACTOR_ORIGIN);
     }
 
     public static PlatformActor randomSupervisorActor() {
