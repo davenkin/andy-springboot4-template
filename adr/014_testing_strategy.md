@@ -65,8 +65,8 @@ types of tests for simplicity.
 class EquipmentTest {
     @Test
     void should_create_equipment() {
-        Actor actor = randomMemberActor();
-        Equipment equipment = new Equipment("name", actor.requireOrgId());
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        Equipment equipment = new Equipment("name", orgActor.requireOrgId());
         assertEquals("name", equipment.getName());
         assertEquals(1, equipment.getEvents().size());
         assertTrue(equipment.getEvents().stream()
@@ -91,9 +91,10 @@ class EquipmentDomainServiceTest {
     @Test
     void should_update_name() {
         Mockito.when(equipmentRepository.existsByName(Mockito.anyString(), Mockito.anyString())).thenReturn(false);
-        Equipment equipment = new Equipment("name", randomMemberActor());
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        Equipment equipment = new Equipment("name", orgActor.requireOrgId());
 
-        equipmentDomainService.updateEquipmentName(equipment, "newName", randomMemberActor());
+        equipmentDomainService.updateEquipmentName(equipment, "newName", orgActor);
 
         assertEquals("newName", equipment.getName());
     }
@@ -243,12 +244,12 @@ parameter annotated with `@AuthenticationPrincipal`.
     @Test
     void should_create_equipment() {
         // Prepare
-        Actor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
 
         // Execute
         ResponseId responseId = restTestClient.post()
-                .uri("/equipments").headers(authHeaderOf(actor))
+                .uri("/equipments").headers(authHeaderOf(orgActor))
                 .body(createEquipmentCommand)
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody();
@@ -257,7 +258,7 @@ parameter annotated with `@AuthenticationPrincipal`.
         String equipmentId = responseId.id();
         Equipment equipment = equipmentRepository.byId(equipmentId);
         assertEquals(createEquipmentCommand.name(), equipment.getName());
-        assertEquals(actor.requireOrgId(), equipment.getOrgId());
+        assertEquals(orgActor.requireOrgId(), equipment.getOrgId());
 
         // Verify raised DomainEvent(s)
         EquipmentCreatedEvent equipmentCreatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
@@ -281,15 +282,15 @@ Controller API calling.
     @Test
     void update_equipment_name_should_also_sync_to_maintenance_records() {
         // Prepare
-        Actor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.requireOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.requireOrgId());
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                actor.requireOrgId());
+                orgActor.requireOrgId());
 
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
         restTestClient.put()
-                .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(actor))
+                .uri("/equipments/{id}/name", equipmentId).headers(authHeaderOf(orgActor))
                 .body(updateEquipmentNameCommand)
                 .exchange().expectStatus().isOk();
         EquipmentNameUpdatedEvent equipmentNameUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT,
@@ -319,9 +320,9 @@ their own test files, as they are not triggered by our own controller APIs but b
     @Test
     void external_maintenance_record_created_event_should_be_added() {
         // Prepare
-        Actor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, actor.requireOrgId());
+        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.requireOrgId());
 
         ExternalMaintenanceRecordCreatedEvent externalEvent = ExternalMaintenanceRecordCreatedEvent.builder()
                 .eventId(randomExternalEventId())
@@ -361,11 +362,11 @@ their own test files, as they are not triggered by our own controller APIs but b
     @Test
     void should_remove_old_maintenance_records() {
         // Prepare
-        Actor actor = randomMemberActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), actor.requireOrgId());
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.requireOrgId());
         CreateMaintenanceRecordCommand createMaintenanceRecordCommand = randomCreateMaintenanceRecordCommand(equipmentId);
-        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, actor.requireOrgId());
-        String oldMaintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, actor.requireOrgId());
+        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor.requireOrgId());
+        String oldMaintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor.requireOrgId());
 
         Query query = Query.query(where(MONGO_ID).is(oldMaintenanceRecordId));
         Update update = new Update().set(AggregateRoot.Fields.createdAt, Instant.now().minus(500, DAYS));

@@ -104,7 +104,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
     @Test
     void org_actor_should_not_access_platform_api() {
-        Actor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
 
         restTestClient.post()
                 .uri("/platform/demo-reservations/paged")

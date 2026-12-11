@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.UUID;
 
 import static com.company.andy.TestFixture.randomExternalEventId;
-import static com.company.andy.TestFixture.randomMemberActor;
 import static com.company.andy.common.event.DomainEventType.MAINTENANCE_RECORD_CREATED_EVENT;
 import static com.company.andy.feature.equipment.EquipmentTestFixture.randomCreateEquipmentCommand;
 import static com.company.andy.feature.maintenance.domain.MaintenanceRecordChannel.EXTERNAL;
@@ -35,7 +34,7 @@ class ExternalMaintenanceRecordCreatedEventHandlerTest extends IntegrationTest {
     @Test
     void external_maintenance_record_created_event_should_be_added() {
         // Prepare
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
 

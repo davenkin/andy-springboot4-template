@@ -15,7 +15,6 @@ import org.springframework.data.mongodb.core.query.Update;
 
 import java.time.Instant;
 
-import static com.company.andy.TestFixture.randomMemberActor;
 import static com.company.andy.common.utils.Constants.MONGO_ID;
 import static com.company.andy.feature.equipment.EquipmentTestFixture.randomCreateEquipmentCommand;
 import static com.company.andy.feature.maintenance.MaintenanceRecordTestFixture.randomCreateMaintenanceRecordCommand;
@@ -40,7 +39,7 @@ class RemoveOldMaintenanceRecordsScheduledJobTest extends IntegrationTest {
     @Test
     void should_remove_old_maintenance_records() {
         // Prepare
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         CreateMaintenanceRecordCommand createMaintenanceRecordCommand = randomCreateMaintenanceRecordCommand(equipmentId);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor);

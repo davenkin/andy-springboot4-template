@@ -23,7 +23,6 @@ import org.springframework.http.HttpHeaders;
 import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
-import static com.company.andy.TestFixture.randomMemberActor;
 import static com.company.andy.common.event.DomainEventType.MAINTENANCE_RECORD_CREATED_EVENT;
 import static com.company.andy.common.event.DomainEventType.MAINTENANCE_RECORD_DELETED_EVENT;
 import static com.company.andy.feature.equipment.EquipmentTestFixture.randomCreateEquipmentCommand;
@@ -47,7 +46,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_create_maintenance_record() {
         // Prepare
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
 
         // Execute
@@ -74,7 +73,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void created_maintenance_record_should_update_count_on_equipment() {
         // Prepare
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         assertEquals(0, equipmentRepository.byId(equipmentId).getMaintenanceRecordCount());
 
@@ -96,7 +95,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_delete_maintenance_record() {
         // Prepare
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor);
         MaintenanceRecordCreatedEvent createdEvent = latestDomainEventFor(maintenanceRecordId,
@@ -123,7 +122,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_page_maintenance_records() {
         // Prepare
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         Consumer<HttpHeaders> authHeader = authHeaderOf(orgActor);
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);

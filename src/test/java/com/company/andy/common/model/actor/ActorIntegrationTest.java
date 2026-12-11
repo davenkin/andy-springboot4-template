@@ -16,7 +16,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.concurrent.CompletableFuture;
 
-import static com.company.andy.TestFixture.randomMemberActor;
 import static com.company.andy.common.event.DomainEventType.EQUIPMENT_CREATED_EVENT;
 import static com.company.andy.common.security.CurrentActorService.runWithActor;
 import static com.company.andy.common.utils.Constants.APPLICATION_TASK_EXECUTOR;
@@ -38,53 +37,53 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_recorded_as_creator_in_aggregate_root() {
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(actor))
+                .headers(authHeaderOf(orgActor))
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
 
         Equipment equipment = equipmentRepository.byId(equipmentId);
-        assertEquals(actor.getOrgId(), equipment.getOrgId());
+        assertEquals(orgActor.getOrgId(), equipment.getOrgId());
 
-        assertEquals(actor.getId(), equipment.getCreatorId());
-        assertEquals(actor.getName(), equipment.getCreatorName());
-        assertEquals(actor.getId(), equipment.getCreator().getId());
+        assertEquals(orgActor.getId(), equipment.getCreatorId());
+        assertEquals(orgActor.getName(), equipment.getCreatorName());
+        assertEquals(orgActor.getId(), equipment.getCreator().getId());
     }
 
     @Test
     void actor_should_be_recorded_as_raised_by_in_domain_events() {
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
-                .headers(authHeaderOf(actor))
+                .headers(authHeaderOf(orgActor))
                 .body(randomCreateEquipmentCommand())
                 .exchange().expectStatus().isCreated()
                 .expectBody(ResponseId.class).returnResult().getResponseBody().id();
 
         Equipment equipment = equipmentRepository.byId(equipmentId);
-        assertEquals(actor.getOrgId(), equipment.getOrgId());
+        assertEquals(orgActor.getOrgId(), equipment.getOrgId());
         EquipmentCreatedEvent equipmentCreatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
-        assertEquals(actor.getId(), equipmentCreatedEvent.getRaisedBy().getId());
+        assertEquals(orgActor.getId(), equipmentCreatedEvent.getRaisedBy().getId());
     }
 
     @Test
     void actor_should_be_propagated_across_threads_for_thread_pool_task_executor() {
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
 
-        runWithActor(actor, () -> {
+        runWithActor(orgActor, () -> {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 Actor currentActor = CurrentActorService.currentActor().orElseThrow();
-                assertEquals(actor.getId(), currentActor.getId());
-                assertTrue(MDC.get("actor").contains(actor.getId()));
-                assertEquals(actor.getOrgId(), MDC.get("actorOrgId"));
+                assertEquals(orgActor.getId(), currentActor.getId());
+                assertTrue(MDC.get("actor").contains(orgActor.getId()));
+                assertEquals(orgActor.getOrgId(), MDC.get("actorOrgId"));
                 assertNotNull(MDC.get("actorOrigin"));
                 ActorAuthenticationToken authentication = (ActorAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-                assertEquals(actor, authentication.getActor());
+                assertEquals(orgActor, authentication.getActor());
             }, threadPoolTaskExecutor);
             future.join();
         });
@@ -92,17 +91,17 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_propagated_across_threads_for_application_task_executor() {
-        OrgActor actor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
 
-        runWithActor(actor, () -> {
+        runWithActor(orgActor, () -> {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
                 Actor currentActor = CurrentActorService.currentActor().orElseThrow();
-                assertEquals(actor.getId(), currentActor.getId());
-                assertTrue(MDC.get("actor").contains(actor.getId()));
-                assertEquals(actor.getOrgId(), MDC.get("actorOrgId"));
+                assertEquals(orgActor.getId(), currentActor.getId());
+                assertTrue(MDC.get("actor").contains(orgActor.getId()));
+                assertEquals(orgActor.getOrgId(), MDC.get("actorOrgId"));
                 assertNotNull(MDC.get("actorOrigin"));
                 ActorAuthenticationToken authentication = (ActorAuthenticationToken) SecurityContextHolder.getContext().getAuthentication();
-                assertEquals(actor, authentication.getActor());
+                assertEquals(orgActor, authentication.getActor());
             }, applicationTaskExecutor);
             future.join();
         });

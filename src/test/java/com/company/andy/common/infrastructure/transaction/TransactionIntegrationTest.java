@@ -13,7 +13,6 @@ import com.company.andy.feature.equipment.domain.event.EquipmentNameUpdatedEvent
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import static com.company.andy.TestFixture.randomMemberActor;
 import static com.company.andy.common.event.DomainEventType.EQUIPMENT_NAME_UPDATED_EVENT;
 import static com.company.andy.feature.equipment.EquipmentTestFixture.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,7 +28,7 @@ class TransactionIntegrationTest extends IntegrationTest {
 
     @Test
     void transaction_should_cover_both_aggregate_root_and_domain_event() {
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         CreateEquipmentCommand createAnotherEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
@@ -45,7 +44,7 @@ class TransactionIntegrationTest extends IntegrationTest {
 
     @Test
     void should_rollback_for_exception_thrown_within_same_transaction() {
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
@@ -63,7 +62,7 @@ class TransactionIntegrationTest extends IntegrationTest {
 
     @Test
     void should_not_rollback_for_exception_thrown_without_transaction() {
-        OrgActor orgActor = randomMemberActor();
+        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
         UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
