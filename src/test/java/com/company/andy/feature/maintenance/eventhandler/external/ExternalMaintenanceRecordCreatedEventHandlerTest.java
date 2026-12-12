@@ -2,8 +2,8 @@ package com.company.andy.feature.maintenance.eventhandler.external;
 
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.actor.OrgActor;
-import com.company.andy.feature.equipment.command.CreateEquipmentCommand;
-import com.company.andy.feature.equipment.command.EquipmentCommandService;
+import com.company.andy.feature.equipment.api.org.command.CreateEquipmentCommand;
+import com.company.andy.feature.equipment.api.org.command.EquipmentCommandService;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
 import com.company.andy.feature.equipment.domain.EquipmentStatus;
@@ -34,7 +34,7 @@ class ExternalMaintenanceRecordCreatedEventHandlerTest extends IntegrationTest {
     @Test
     void external_maintenance_record_created_event_should_be_added() {
         // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
 

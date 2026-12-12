@@ -1,9 +1,9 @@
 package com.company.andy.common.infrastructure.transaction;
 
 import com.company.andy.common.model.actor.OrgActor;
-import com.company.andy.feature.equipment.command.EquipmentCommandService;
-import com.company.andy.feature.equipment.command.UpdateEquipmentHolderCommand;
-import com.company.andy.feature.equipment.command.UpdateEquipmentNameCommand;
+import com.company.andy.feature.equipment.api.org.command.EquipmentCommandService;
+import com.company.andy.feature.equipment.api.org.command.UpdateEquipmentHolderCommand;
+import com.company.andy.feature.equipment.api.org.command.UpdateEquipmentNameCommand;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

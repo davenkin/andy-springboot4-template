@@ -15,7 +15,7 @@ class SystemSettingsControllerTest extends IntegrationTest {
     @Test
     void should_get_system_settings() {
         // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
 
         // Execute
         QSystemSettings qSystemSettings = restTestClient.get()

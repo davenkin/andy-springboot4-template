@@ -6,7 +6,7 @@ import com.company.andy.common.exception.QApiErrorResponse;
 import com.company.andy.common.model.actor.Actor;
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.utils.ResponseId;
-import com.company.andy.feature.demoreservation.query.PageDemoReservationsQuery;
+import com.company.andy.feature.demoreservation.api.platform.query.PageDemoReservationsQuery;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -104,7 +104,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
     @Test
     void org_actor_should_not_access_platform_api() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
 
         restTestClient.post()
                 .uri("/platform/demo-reservations/paged")

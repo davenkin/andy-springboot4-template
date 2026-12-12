@@ -1,6 +1,6 @@
 package com.company.andy.feature.demoreservation;
 
-import com.company.andy.feature.demoreservation.command.CreateDemoReservationCommand;
+import com.company.andy.feature.demoreservation.api.org.command.CreateDemoReservationCommand;
 
 import static com.company.andy.TestFixture.randomMobileNumber;
 

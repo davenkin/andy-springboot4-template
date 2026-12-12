@@ -26,13 +26,13 @@ class PackageDependencyArchTest {
     static final ArchRule business_classes_should_all_under_specific_packages = classes()
             .that().resideInAnyPackage("..com.company.andy.feature..")
             .should().resideInAnyPackage(
-                    "..com.company.andy.feature..command..",
-                    "..com.company.andy.feature..controller..",
+                    "..com.company.andy.feature..api.org..",
+                    "..com.company.andy.feature..api.platform..",
+                    "..com.company.andy.feature..api.device..",
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
                     "..com.company.andy.feature..infrastructure..",
-                    "..com.company.andy.feature..scheduledjob..",
-                    "..com.company.andy.feature..query.."
+                    "..com.company.andy.feature..scheduledjob.."
             )
             .because(
                     "We use the following packages to house all business classes: command, controller, domain, eventhandler, infrastructure, scheduledjob, query.");
@@ -42,22 +42,20 @@ class PackageDependencyArchTest {
             .that().resideInAnyPackage("..com.company.andy.feature..domain..")
             .should().dependOnClassesThat()
             .resideInAnyPackage(
-                    "..com.company.andy.feature..command..",
-                    "..com.company.andy.feature..controller..",
+                    "..com.company.andy.feature..api..",
                     "..com.company.andy.feature..eventhandler..",
                     "..com.company.andy.feature..infrastructure..",
-                    "..com.company.andy.feature..scheduledjob..",
-                    "..com.company.andy.feature..query..")
+                    "..com.company.andy.feature..scheduledjob..")
             .because(
                     "Domain package is most important part of the application and reside in the kernel of the architecture, it should only contain business logic and should not depend on other outer packages.");
 
     @ArchTest
     static final ArchRule feature_code_should_not_depend_on_current_actor_service = noClasses()
             .that().resideInAnyPackage(
-                    "..com.company.andy.feature..command..",
-                    "..com.company.andy.feature..domain..",
+                    "..com.company.andy.feature..api..",
                     "..com.company.andy.feature..eventhandler..",
-                    "..com.company.andy.feature..query.."
+                    "..com.company.andy.feature..domain..",
+                    "..com.company.andy.feature..infrastructure.."
             )
             .should().dependOnClassesThat()
             .belongToAnyOf(
@@ -91,12 +89,11 @@ class PackageDependencyArchTest {
     @ArchTest
     static final ArchRule usage_of_jackson_annotations_should_be_minimized = noClasses()
             .that().resideInAnyPackage(
-                    "..com.company.andy.feature..command..",
-                    "..com.company.andy.feature..controller..",
+                    "..com.company.andy.feature..api..",
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
-                    "..com.company.andy.feature..scheduledjob..",
-                    "..com.company.andy.feature..query.."
+                    "..com.company.andy.feature..infrastructure..",
+                    "..com.company.andy.feature..scheduledjob.."
             )
             .should().dependOnClassesThat()
             .belongToAnyOf(
@@ -116,12 +113,11 @@ class PackageDependencyArchTest {
     @ArchTest
     static final ArchRule usage_of_json_node_objects_should_be_minimized = noClasses()
             .that().resideInAnyPackage(
-                    "..com.company.andy.feature..command..",
-                    "..com.company.andy.feature..controller..",
+                    "..com.company.andy.feature..api..",
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
-                    "..com.company.andy.feature..scheduledjob..",
-                    "..com.company.andy.feature..query.."
+                    "..com.company.andy.feature..infrastructure..",
+                    "..com.company.andy.feature..scheduledjob.."
             )
             .should().dependOnClassesThat()
             .resideInAnyPackage("tools.jackson.databind.node")
@@ -143,11 +139,12 @@ class PackageDependencyArchTest {
     @ArchTest
     static final ArchRule feature_classes_should_not_rely_on_spring_security = noClasses()
             .that().resideInAnyPackage(
-                    "..com.company.andy.feature..command..",
+                    "..com.company.andy.feature..api..command..",
+                    "..com.company.andy.feature..api..query..",
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
-                    "..com.company.andy.feature..scheduledjob..",
-                    "..com.company.andy.feature..query.."
+                    "..com.company.andy.feature..infrastructure..",
+                    "..com.company.andy.feature..scheduledjob.."
             ).should().dependOnClassesThat()
             .resideInAnyPackage("org.springframework.security..")
             .because(

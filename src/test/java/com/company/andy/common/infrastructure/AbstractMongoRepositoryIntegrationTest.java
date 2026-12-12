@@ -31,7 +31,7 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
 
     @Test
     void should_save_ar() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         Equipment equipment = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
         assertEquals(1, equipment.getEvents().size());
         assertInstanceOf(EquipmentCreatedEvent.class, equipment.getEvents().get(0));
@@ -47,7 +47,7 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
 
     @Test
     void should_save_ars() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         Equipment equipment1 = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
         Equipment equipment2 = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
 
@@ -63,8 +63,8 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
 
     @Test
     void should_throw_exception_if_ars_are_not_the_same_org() {
-        Equipment equipment1 = equipmentFactory.create(randomEquipmentName(), createTestOrgAndMember().toOrgActor().getOrgId());
-        Equipment equipment2 = equipmentFactory.create(randomEquipmentName(), createTestOrgAndMember().toOrgActor().getOrgId());
+        Equipment equipment1 = equipmentFactory.create(randomEquipmentName(), createTestingOrgAndMember().toOrgActor().getOrgId());
+        Equipment equipment2 = equipmentFactory.create(randomEquipmentName(), createTestingOrgAndMember().toOrgActor().getOrgId());
 
         ServiceException exception = assertThrows(ServiceException.class, () -> equipmentRepository.save(List.of(equipment1, equipment2)));
         assertEquals(NOT_SAME_ORG, exception.getCode());
@@ -72,7 +72,7 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
 
     @Test
     void should_delete_ar() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         Equipment equipment = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
         equipmentRepository.save(equipment);
 
@@ -88,7 +88,7 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
 
     @Test
     void should_delete_ars() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         Equipment equipment1 = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
         Equipment equipment2 = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
         equipmentRepository.save(List.of(equipment1, equipment2));
@@ -112,8 +112,8 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
 
     @Test
     void should_throw_exception_if_not_the_same_org_for_delete() {
-        Equipment equipment1 = equipmentFactory.create(randomEquipmentName(), createTestOrgAndMember().toOrgActor().getOrgId());
-        Equipment equipment2 = equipmentFactory.create(randomEquipmentName(), createTestOrgAndMember().toOrgActor().getOrgId());
+        Equipment equipment1 = equipmentFactory.create(randomEquipmentName(), createTestingOrgAndMember().toOrgActor().getOrgId());
+        Equipment equipment2 = equipmentFactory.create(randomEquipmentName(), createTestingOrgAndMember().toOrgActor().getOrgId());
 
         ServiceException exception = assertThrows(ServiceException.class, () -> equipmentRepository.delete(List.of(equipment1, equipment2)));
         assertEquals(NOT_SAME_ORG, exception.getCode());
@@ -121,7 +121,7 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
 
     @Test
     void should_fetch_ar_by_id() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         Equipment equipment = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
         assertFalse(equipmentRepository.exists(equipment.getId(), orgActor.getOrgId()));
 

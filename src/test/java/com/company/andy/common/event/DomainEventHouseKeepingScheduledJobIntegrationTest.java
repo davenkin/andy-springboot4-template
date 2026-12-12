@@ -34,7 +34,7 @@ class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest
 
     @Test
     void should_remove_old_publishing_domain_events_from_mongo() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         EquipmentCreatedEvent event1 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), orgActor.getOrgId()));
         EquipmentCreatedEvent event2 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), orgActor.getOrgId()));
         ReflectionTestUtils.setField(event1, DomainEvent.Fields.raisedAt, now().minus(110, DAYS));
@@ -51,7 +51,7 @@ class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest
 
     @Test
     void should_remove_old_consuming_domain_events_from_mongo() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         EquipmentCreatedEvent event1 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), orgActor.getOrgId()));
         EquipmentCreatedEvent event2 = new EquipmentCreatedEvent(new Equipment(randomEquipmentName(), orgActor.getOrgId()));
         ConsumingEvent consumingEvent1 = new ConsumingEvent(event1.getId(), event1);

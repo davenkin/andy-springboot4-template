@@ -37,7 +37,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_recorded_as_creator_in_aggregate_root() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
@@ -56,7 +56,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_recorded_as_raised_by_in_domain_events() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
@@ -73,7 +73,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_propagated_across_threads_for_thread_pool_task_executor() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
 
         runWithActor(orgActor, () -> {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
@@ -91,7 +91,7 @@ public class ActorIntegrationTest extends IntegrationTest {
 
     @Test
     void actor_should_be_propagated_across_threads_for_application_task_executor() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
 
         runWithActor(orgActor, () -> {
             CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {

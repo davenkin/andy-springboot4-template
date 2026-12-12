@@ -189,7 +189,7 @@ embedded MongoDB and Redis while the latter uses real ones from your local machi
     - Kafka disabled for both publishing and consuming events
     - Job schedulers are disabled
     - RestClients disabled
-    - No local RustFS server running, access to AWS S3 is stubbed by `StubObjectStorageService`
+    - No local RustFS server running, access to AWS S3 is stubbed by `TestingObjectStorageService`
 - `application-local-it.yaml`: This profile uses local MongoDB/Redis/AWS S3 servers, it has the following
   configurations:
     - Use local MongoDB server

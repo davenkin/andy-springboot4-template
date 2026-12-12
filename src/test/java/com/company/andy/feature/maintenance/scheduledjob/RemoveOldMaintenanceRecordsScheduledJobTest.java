@@ -3,9 +3,9 @@ package com.company.andy.feature.maintenance.scheduledjob;
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.AggregateRoot;
 import com.company.andy.common.model.actor.OrgActor;
-import com.company.andy.feature.equipment.command.EquipmentCommandService;
-import com.company.andy.feature.maintenance.command.CreateMaintenanceRecordCommand;
-import com.company.andy.feature.maintenance.command.MaintenanceRecordCommandService;
+import com.company.andy.feature.equipment.api.org.command.EquipmentCommandService;
+import com.company.andy.feature.maintenance.api.org.command.CreateMaintenanceRecordCommand;
+import com.company.andy.feature.maintenance.api.org.command.MaintenanceRecordCommandService;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecord;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecordRepository;
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ class RemoveOldMaintenanceRecordsScheduledJobTest extends IntegrationTest {
     @Test
     void should_remove_old_maintenance_records() {
         // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         CreateMaintenanceRecordCommand createMaintenanceRecordCommand = randomCreateMaintenanceRecordCommand(equipmentId);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor);

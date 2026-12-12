@@ -4,17 +4,17 @@ import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.utils.PagedResponse;
 import com.company.andy.common.utils.ResponseId;
-import com.company.andy.feature.equipment.command.CreateEquipmentCommand;
-import com.company.andy.feature.equipment.command.EquipmentCommandService;
+import com.company.andy.feature.equipment.api.org.command.CreateEquipmentCommand;
+import com.company.andy.feature.equipment.api.org.command.EquipmentCommandService;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
-import com.company.andy.feature.maintenance.command.CreateMaintenanceRecordCommand;
-import com.company.andy.feature.maintenance.command.MaintenanceRecordCommandService;
+import com.company.andy.feature.maintenance.api.org.command.CreateMaintenanceRecordCommand;
+import com.company.andy.feature.maintenance.api.org.command.MaintenanceRecordCommandService;
+import com.company.andy.feature.maintenance.api.org.query.PageMaintenanceRecordsQuery;
+import com.company.andy.feature.maintenance.api.org.query.QPagedMaintenanceRecord;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecord;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecordRepository;
 import com.company.andy.feature.maintenance.domain.event.MaintenanceRecordCreatedEvent;
 import com.company.andy.feature.maintenance.domain.event.MaintenanceRecordDeletedEvent;
-import com.company.andy.feature.maintenance.query.PageMaintenanceRecordsQuery;
-import com.company.andy.feature.maintenance.query.QPagedMaintenanceRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
@@ -46,7 +46,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_create_maintenance_record() {
         // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
 
         // Execute
@@ -73,7 +73,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void created_maintenance_record_should_update_count_on_equipment() {
         // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         assertEquals(0, equipmentRepository.byId(equipmentId).getMaintenanceRecordCount());
 
@@ -95,7 +95,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_delete_maintenance_record() {
         // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
         String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId), orgActor);
         MaintenanceRecordCreatedEvent createdEvent = latestDomainEventFor(maintenanceRecordId,
@@ -122,7 +122,7 @@ class MaintenanceRecordControllerTest extends IntegrationTest {
     @Test
     void should_page_maintenance_records() {
         // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
+        OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         Consumer<HttpHeaders> authHeader = bearerAuthHeaderOf(orgActor);
         CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
         String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
