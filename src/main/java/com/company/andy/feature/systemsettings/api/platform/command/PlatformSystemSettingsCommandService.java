@@ -20,7 +20,7 @@ public class PlatformSystemSettingsCommandService {
     private final SystemSettingsRepository systemSettingsRepository;
 
     @Transactional
-    public void updateBaseSettings(UpdateSystemBaseSettingsCommand command, PlatformActor platformActor) {
+    public void updateBaseSettings(PlatformUpdateSystemBaseSettingsCommand command, PlatformActor platformActor) {
         requireNonNull(platformActor, "platformActor must not be null");
 
         SystemSettings systemSettings = systemSettingsRepository.getSystemSettings();

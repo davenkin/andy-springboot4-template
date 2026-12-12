@@ -5,8 +5,8 @@ import com.company.andy.common.utils.PagedResponse;
 import com.company.andy.common.utils.ResponseId;
 import com.company.andy.feature.demoreservation.api.org.command.CreateDemoReservationCommand;
 import com.company.andy.feature.demoreservation.api.org.command.DemoReservationCommandService;
-import com.company.andy.feature.demoreservation.api.platform.query.PageDemoReservationsQuery;
-import com.company.andy.feature.demoreservation.api.platform.query.QPagedDemoReservation;
+import com.company.andy.feature.demoreservation.api.platform.query.PlatformPageDemoReservationsQuery;
+import com.company.andy.feature.demoreservation.api.platform.query.QPlatformPagedDemoReservation;
 import com.company.andy.feature.demoreservation.domain.DemoReservation;
 import com.company.andy.feature.demoreservation.domain.DemoReservationRepository;
 import com.company.andy.feature.demoreservation.domain.event.DemoReservationCreatedEvent;
@@ -60,12 +60,12 @@ class DemoReservationControllerTest extends IntegrationTest {
                 .forEach(_ -> demoReservationCommandService.createDemoReservation(randomDemoReservationCommand()));
 
         // Execute
-        PageDemoReservationsQuery query = PageDemoReservationsQuery.builder().pageSize(12).build();
-        PagedResponse<QPagedDemoReservation> response = restTestClient.post()
+        PlatformPageDemoReservationsQuery query = PlatformPageDemoReservationsQuery.builder().pageSize(12).build();
+        PagedResponse<QPlatformPagedDemoReservation> response = restTestClient.post()
                 .uri("/platform/demo-reservations/paged").headers(bearerAuthHeaderOf(randomSupervisorActor()))
                 .body(query)
                 .exchange().expectStatus().isOk()
-                .expectBody(new ParameterizedTypeReference<PagedResponse<QPagedDemoReservation>>() {
+                .expectBody(new ParameterizedTypeReference<PagedResponse<QPlatformPagedDemoReservation>>() {
                 }).returnResult().getResponseBody();
 
         // Verify

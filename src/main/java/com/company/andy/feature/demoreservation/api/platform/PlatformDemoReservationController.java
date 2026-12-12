@@ -1,14 +1,17 @@
 package com.company.andy.feature.demoreservation.api.platform;
 
 import com.company.andy.common.configuration.profile.EnableOnlyForLocal;
+import com.company.andy.common.model.actor.PlatformActor;
 import com.company.andy.common.utils.PagedResponse;
-import com.company.andy.feature.demoreservation.api.platform.query.PageDemoReservationsQuery;
 import com.company.andy.feature.demoreservation.api.platform.query.PlatformDemoReservationQueryService;
-import com.company.andy.feature.demoreservation.api.platform.query.QPagedDemoReservation;
+import com.company.andy.feature.demoreservation.api.platform.query.PlatformPageDemoReservationsQuery;
+import com.company.andy.feature.demoreservation.api.platform.query.QPlatformPagedDemoReservation;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -30,7 +33,8 @@ public class PlatformDemoReservationController {
 
     @Operation(summary = "Query demo reservations")
     @PostMapping("/paged")
-    public PagedResponse<QPagedDemoReservation> pageDemoReservations(@RequestBody @Valid PageDemoReservationsQuery query) {
-        return this.platformDemoReservationQueryService.pageDemoReservations(query);
+    public PagedResponse<QPlatformPagedDemoReservation> pageDemoReservations(@RequestBody @Valid PlatformPageDemoReservationsQuery query,
+                                                                             @AuthenticationPrincipal @NotNull PlatformActor platformActor) {
+        return this.platformDemoReservationQueryService.pageDemoReservations(query, platformActor);
     }
 }

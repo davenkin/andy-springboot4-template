@@ -4,6 +4,7 @@ package com.company.andy.feature.demoreservation.api.platform.query;
 // QueryService can call repositories or directly use MongoTemplate to query database.
 
 import com.company.andy.common.model.AggregateRoot;
+import com.company.andy.common.model.actor.PlatformActor;
 import com.company.andy.common.utils.PagedResponse;
 import com.company.andy.feature.demoreservation.domain.DemoReservation;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 import static com.company.andy.feature.demoreservation.domain.DemoReservation.DEMO_RESERVATION_COLLECTION;
+import static java.util.Objects.requireNonNull;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 @Component
@@ -23,7 +25,9 @@ import static org.apache.commons.lang3.StringUtils.isNotBlank;
 public class PlatformDemoReservationQueryService {
     private final MongoTemplate mongoTemplate;
 
-    public PagedResponse<QPagedDemoReservation> pageDemoReservations(PageDemoReservationsQuery query) {
+    public PagedResponse<QPlatformPagedDemoReservation> pageDemoReservations(PlatformPageDemoReservationsQuery query, PlatformActor platformActor) {
+        requireNonNull(platformActor, "platformActor must not be null");
+
         Criteria criteria = new Criteria();
 
         if (isNotBlank(query.getSearch())) {
@@ -41,8 +45,8 @@ public class PlatformDemoReservationQueryService {
             return PagedResponse.empty(pageable);
         }
 
-        List<QPagedDemoReservation> reservations = mongoTemplate.find(mongoQuery.with(pageable),
-                QPagedDemoReservation.class,
+        List<QPlatformPagedDemoReservation> reservations = mongoTemplate.find(mongoQuery.with(pageable),
+                QPlatformPagedDemoReservation.class,
                 DEMO_RESERVATION_COLLECTION);
         return new PagedResponse<>(reservations, pageable, count);
     }

@@ -9,7 +9,7 @@ import lombok.Builder;
 // Command objects are the mutation data you send to the controller, as it usually results in state changes in the system.
 
 @Builder
-public record UpdateSystemBaseSettingsCommand(
+public record PlatformUpdateSystemBaseSettingsCommand(
         @Schema(description = "Base settings")
         @NotNull @Valid BaseSettings baseSettings) {
 }

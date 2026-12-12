@@ -9,7 +9,7 @@ import java.time.Instant;
 
 @Builder
 @Schema(description = "Paged demo reservation")
-public record QPagedDemoReservation(
+public record QPlatformPagedDemoReservation(
         @Schema(description = "ID of the demo reservation")
         String id,
         @Schema(description = "Mobile number of the demo reservation")

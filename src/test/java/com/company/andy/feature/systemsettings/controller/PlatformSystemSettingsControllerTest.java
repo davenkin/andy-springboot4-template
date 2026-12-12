@@ -3,7 +3,7 @@ package com.company.andy.feature.systemsettings.controller;
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.actor.Actor;
 import com.company.andy.feature.systemsettings.api.org.query.QSystemSettings;
-import com.company.andy.feature.systemsettings.api.platform.command.UpdateSystemBaseSettingsCommand;
+import com.company.andy.feature.systemsettings.api.platform.command.PlatformUpdateSystemBaseSettingsCommand;
 import com.company.andy.feature.systemsettings.domain.BaseSettings;
 import com.company.andy.feature.systemsettings.domain.SystemSettings;
 import com.company.andy.feature.systemsettings.domain.SystemSettingsRepository;
@@ -49,7 +49,7 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
     void should_update_system_base_settings() {
         // Prepare
         Actor actor = randomSupervisorActor();
-        UpdateSystemBaseSettingsCommand updateCommand = UpdateSystemBaseSettingsCommand.builder()
+        PlatformUpdateSystemBaseSettingsCommand updateCommand = PlatformUpdateSystemBaseSettingsCommand.builder()
                 .baseSettings(BaseSettings.builder().demoReservationNotificationEmails(List.of(randomEmail())).build())
                 .build();
 
@@ -77,7 +77,7 @@ class PlatformSystemSettingsControllerTest extends IntegrationTest {
                 .untilAsserted(() -> assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
 
         // Execute
-        UpdateSystemBaseSettingsCommand updateCommand = UpdateSystemBaseSettingsCommand.builder()
+        PlatformUpdateSystemBaseSettingsCommand updateCommand = PlatformUpdateSystemBaseSettingsCommand.builder()
                 .baseSettings(BaseSettings.builder().demoReservationNotificationEmails(List.of(randomEmail())).build())
                 .build();
         restTestClient.put()

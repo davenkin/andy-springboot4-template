@@ -5,7 +5,7 @@ import com.company.andy.common.model.actor.PlatformActor;
 import com.company.andy.feature.systemsettings.api.org.query.QSystemSettings;
 import com.company.andy.feature.systemsettings.api.org.query.SystemSettingsQueryService;
 import com.company.andy.feature.systemsettings.api.platform.command.PlatformSystemSettingsCommandService;
-import com.company.andy.feature.systemsettings.api.platform.command.UpdateSystemBaseSettingsCommand;
+import com.company.andy.feature.systemsettings.api.platform.command.PlatformUpdateSystemBaseSettingsCommand;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -36,7 +36,7 @@ public class PlatformSystemSettingsController {
 
     @Operation(summary = "Update system base settings")
     @PutMapping("/base-settings")
-    public void updateBaseSetting(@RequestBody @Valid UpdateSystemBaseSettingsCommand command, @AuthenticationPrincipal @NotNull PlatformActor platformActor) {
+    public void updateBaseSetting(@RequestBody @Valid PlatformUpdateSystemBaseSettingsCommand command, @AuthenticationPrincipal @NotNull PlatformActor platformActor) {
         platformSystemSettingsCommandService.updateBaseSettings(command, platformActor);
     }
 }

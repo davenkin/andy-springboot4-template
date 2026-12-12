@@ -34,6 +34,7 @@ todo:
 - [ ] 文档说明platform actor和org actor要执行的业务具有本质区别
 - [ ] 文档说明，对于有actor作为参数的方法，actor需要作为最后一个参数传入
 - [ ] 文档说明：目录结构有变
+- [ ] 文档说明：platform的命名前缀
 ## Introduction
 
 This is a template Spring Boot 4 project with the following features:
