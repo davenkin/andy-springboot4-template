@@ -1,4 +1,7 @@
-# Implicitly pass through actor context
+# Implicitly pass through actor context 
+
+// todo: rename: Use Actor to pass request context
+// 包含何时显式，何时隐式，controller和application service层需要显式接收actor，domain层不应该显式接收actor，除非业务强依赖于actor
 
 ## Context
 
