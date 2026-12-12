@@ -1,4 +1,4 @@
-package com.company.andy.feature.systemsettings.command;
+package com.company.andy.feature.systemsettings.api.platform.command;
 
 import com.company.andy.common.model.actor.PlatformActor;
 import com.company.andy.feature.systemsettings.domain.SystemSettings;
@@ -16,7 +16,7 @@ import static java.util.Objects.requireNonNull;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class SystemSettingsCommandService {
+public class PlatformSystemSettingsCommandService {
     private final SystemSettingsRepository systemSettingsRepository;
 
     @Transactional

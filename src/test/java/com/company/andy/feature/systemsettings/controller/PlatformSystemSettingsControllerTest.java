@@ -2,11 +2,11 @@ package com.company.andy.feature.systemsettings.controller;
 
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.actor.Actor;
-import com.company.andy.feature.systemsettings.command.UpdateSystemBaseSettingsCommand;
+import com.company.andy.feature.systemsettings.api.platform.command.UpdateSystemBaseSettingsCommand;
 import com.company.andy.feature.systemsettings.domain.BaseSettings;
 import com.company.andy.feature.systemsettings.domain.SystemSettings;
 import com.company.andy.feature.systemsettings.domain.SystemSettingsRepository;
-import com.company.andy.feature.systemsettings.query.QSystemSettings;
+import com.company.andy.feature.systemsettings.api.org.query.QSystemSettings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.springframework.beans.factory.annotation.Autowired;

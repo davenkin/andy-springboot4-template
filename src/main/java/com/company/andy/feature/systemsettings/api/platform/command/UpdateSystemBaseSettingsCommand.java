@@ -1,4 +1,4 @@
-package com.company.andy.feature.systemsettings.command;
+package com.company.andy.feature.systemsettings.api.platform.command;
 
 import com.company.andy.feature.systemsettings.domain.BaseSettings;
 import io.swagger.v3.oas.annotations.media.Schema;

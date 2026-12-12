@@ -2,7 +2,7 @@ package com.company.andy.feature.systemsettings.controller;
 
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.actor.OrgActor;
-import com.company.andy.feature.systemsettings.query.QSystemSettings;
+import com.company.andy.feature.systemsettings.api.org.query.QSystemSettings;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 

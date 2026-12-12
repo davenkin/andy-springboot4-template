@@ -1,4 +1,4 @@
-package com.company.andy.feature.systemsettings.query;
+package com.company.andy.feature.systemsettings.api.org.query;
 
 import com.company.andy.feature.systemsettings.domain.BaseSettings;
 import lombok.Builder;

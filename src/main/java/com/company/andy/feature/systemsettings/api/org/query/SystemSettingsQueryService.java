@@ -1,4 +1,4 @@
-package com.company.andy.feature.systemsettings.query;
+package com.company.andy.feature.systemsettings.api.org.query;
 
 
 // QueryService is used for querying data, which represent the "Q" of CQRS,

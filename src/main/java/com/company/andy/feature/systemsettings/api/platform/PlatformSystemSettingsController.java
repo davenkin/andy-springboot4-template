@@ -1,11 +1,11 @@
-package com.company.andy.feature.systemsettings.controller;
+package com.company.andy.feature.systemsettings.api.platform;
 
 import com.company.andy.common.configuration.profile.EnableOnlyForLocal;
 import com.company.andy.common.model.actor.PlatformActor;
-import com.company.andy.feature.systemsettings.command.SystemSettingsCommandService;
-import com.company.andy.feature.systemsettings.command.UpdateSystemBaseSettingsCommand;
-import com.company.andy.feature.systemsettings.query.QSystemSettings;
-import com.company.andy.feature.systemsettings.query.SystemSettingsQueryService;
+import com.company.andy.feature.systemsettings.api.platform.command.PlatformSystemSettingsCommandService;
+import com.company.andy.feature.systemsettings.api.platform.command.UpdateSystemBaseSettingsCommand;
+import com.company.andy.feature.systemsettings.api.org.query.QSystemSettings;
+import com.company.andy.feature.systemsettings.api.org.query.SystemSettingsQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @RequestMapping(value = "/platform/system-settings")
 public class PlatformSystemSettingsController {
-    private final SystemSettingsCommandService systemSettingsCommandService;
+    private final PlatformSystemSettingsCommandService platformSystemSettingsCommandService;
     private final SystemSettingsQueryService systemSettingsQueryService;
 
     @Operation(summary = "Get system settings")
@@ -37,6 +37,6 @@ public class PlatformSystemSettingsController {
     @Operation(summary = "Update system base settings")
     @PutMapping("/base-settings")
     public void updateBaseSetting(@RequestBody @Valid UpdateSystemBaseSettingsCommand command, @AuthenticationPrincipal @NotNull PlatformActor platformActor) {
-        systemSettingsCommandService.updateBaseSettings(command, platformActor);
+        platformSystemSettingsCommandService.updateBaseSettings(command, platformActor);
     }
 }

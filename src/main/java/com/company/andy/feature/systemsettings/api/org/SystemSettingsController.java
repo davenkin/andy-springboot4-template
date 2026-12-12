@@ -1,9 +1,9 @@
-package com.company.andy.feature.systemsettings.controller;
+package com.company.andy.feature.systemsettings.api.org;
 
 import com.company.andy.common.configuration.profile.EnableOnlyForLocal;
 import com.company.andy.common.model.actor.OrgActor;
-import com.company.andy.feature.systemsettings.query.QSystemSettings;
-import com.company.andy.feature.systemsettings.query.SystemSettingsQueryService;
+import com.company.andy.feature.systemsettings.api.org.query.QSystemSettings;
+import com.company.andy.feature.systemsettings.api.org.query.SystemSettingsQueryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.NotNull;
