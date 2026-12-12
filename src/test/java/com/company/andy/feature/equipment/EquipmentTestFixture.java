@@ -6,7 +6,7 @@ import com.company.andy.feature.equipment.api.org.command.UpdateEquipmentNameCom
 import com.company.andy.feature.equipment.domain.EquipmentStatus;
 import org.apache.commons.lang3.RandomStringUtils;
 
-import static com.company.andy.TestFixture.randomEnum;
+import static com.company.andy.TestFixture.randomEnumOf;
 
 public class EquipmentTestFixture {
     public static String randomEquipmentName() {
@@ -30,6 +30,6 @@ public class EquipmentTestFixture {
     }
 
     public static EquipmentStatus randomEquipmentStatus() {
-        return randomEnum(EquipmentStatus.class);
+        return randomEnumOf(EquipmentStatus.class);
     }
 }

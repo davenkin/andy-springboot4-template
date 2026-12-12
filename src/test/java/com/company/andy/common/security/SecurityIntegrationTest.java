@@ -15,6 +15,7 @@ import static com.company.andy.TestFixture.*;
 import static com.company.andy.common.exception.ErrorCode.AUTHENTICATION_FAILED;
 import static com.company.andy.common.utils.Constants.ORG_ID_HEADER;
 import static com.company.andy.feature.equipment.EquipmentTestFixture.randomCreateEquipmentCommand;
+import static com.company.andy.feature.organization.domain.Organization.newOrganizationId;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SecurityIntegrationTest extends IntegrationTest {
@@ -50,7 +51,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
     @Test
     void supervisor_should_impersonate_org_actor_for_org_api() {
         Actor actor = randomSupervisorActor();
-        String orgId = randomOrgId();
+        String orgId = newOrganizationId();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
@@ -64,7 +65,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
     @Test
     void org_service_client_should_impersonate_org_actor_for_org_api() {
-        OrgActor actor = randomOrgServiceClientActor();
+        OrgActor actor = Actor.createOrgServiceClientActor(randomServiceClientId(), newOrganizationId(), RANDOM_ACTOR_ORIGIN);
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")
@@ -78,8 +79,8 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
     @Test
     void platform_service_client_should_impersonate_org_actor_for_org_api() {
-        Actor actor = randomPlatformServiceClientActor();
-        String orgId = randomOrgId();
+        Actor actor = Actor.createPlatformServiceClientActor(randomServiceClientId(), RANDOM_ACTOR_ORIGIN);
+        String orgId = newOrganizationId();
 
         String equipmentId = restTestClient.post()
                 .uri("/equipments")

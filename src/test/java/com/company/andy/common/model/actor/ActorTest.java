@@ -2,6 +2,7 @@ package com.company.andy.common.model.actor;
 
 import com.company.andy.common.security.CurrentActorService;
 import com.company.andy.feature.member.domain.Member;
+import com.company.andy.feature.organization.domain.Organization;
 import org.junit.jupiter.api.Test;
 
 import static com.company.andy.TestFixture.*;
@@ -16,7 +17,7 @@ class ActorTest {
     void should_create_member_actor() {
         String memberId = Member.newMemberId();
         String memberName = randomUserName();
-        String orgId = randomOrgId();
+        String orgId = Organization.newOrganizationId();
 
         OrgActor actor = Actor.createMemberActor(memberId, memberName, orgId, RANDOM_ACTOR_ORIGIN);
 
@@ -33,7 +34,7 @@ class ActorTest {
     @Test
     void should_create_org_service_client_actor() {
         String clientId = randomServiceClientId();
-        String orgId = randomOrgId();
+        String orgId = Organization.newOrganizationId();
 
         OrgActor actor = Actor.createOrgServiceClientActor(clientId, orgId, RANDOM_ACTOR_ORIGIN);
 
@@ -51,7 +52,7 @@ class ActorTest {
     void should_create_supervisor_actor_for_org() {
         String supervisorId = randomSupervisorId();
         String name = randomUserName();
-        String orgId = randomOrgId();
+        String orgId = Organization.newOrganizationId();
 
         OrgActor actor = Actor.createSupervisorActorForOrg(supervisorId, name, orgId, RANDOM_ACTOR_ORIGIN);
 
@@ -68,7 +69,7 @@ class ActorTest {
     @Test
     void should_create_platform_actor_for_org() {
         String clientId = randomServiceClientId();
-        String orgId = randomOrgId();
+        String orgId = Organization.newOrganizationId();
 
         OrgActor actor = Actor.createPlatformServiceClientActorForOrg(clientId, orgId, RANDOM_ACTOR_ORIGIN);
 
@@ -115,7 +116,7 @@ class ActorTest {
 
     @Test
     void should_create_scheduled_job_actor() {
-        String jobName = randomScheduledJobName();
+        String jobName = "some-scheduled-job-name";
 
         PlatformActor actor = Actor.createScheduledJobActor(jobName);
 
@@ -130,7 +131,7 @@ class ActorTest {
 
     @Test
     void should_create_event_handler_actor() {
-        String handlerName = randomEventHandlerName();
+        String handlerName = "some-event-handler-name";
 
         PlatformActor actor = Actor.createEventHandlerActor(handlerName, RANDOM_ACTOR_ORIGIN);
 
@@ -145,7 +146,7 @@ class ActorTest {
 
     @Test
     void should_create_device_actor() {
-        String deviceId = randomDeviceId();
+        String deviceId = "some-device-id";
 
         DeviceActor actor = Actor.createDeviceActor(deviceId, RANDOM_ACTOR_ORIGIN);
 

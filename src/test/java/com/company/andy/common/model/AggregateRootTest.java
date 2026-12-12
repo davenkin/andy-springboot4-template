@@ -7,7 +7,9 @@ import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.security.CurrentActorService;
 import org.junit.jupiter.api.Test;
 
-import static com.company.andy.TestFixture.*;
+import static com.company.andy.TestFixture.randomMemberActor;
+import static com.company.andy.TestFixture.randomSupervisorActor;
+import static com.company.andy.feature.organization.domain.Organization.newOrganizationId;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AggregateRootTest {
@@ -31,7 +33,7 @@ class AggregateRootTest {
 
     @Test
     void should_not_create_platform_level_ar_with_passed_org_id() {
-        assertThrows(UnsupportedOperationException.class, () -> new AggregateRoot("some-id", randomOrgId()) {
+        assertThrows(UnsupportedOperationException.class, () -> new AggregateRoot("some-id", newOrganizationId()) {
             @Override
             protected boolean isPlatformObject() {
                 return true;
@@ -68,7 +70,7 @@ class AggregateRootTest {
 
     @Test
     void should_raise_domain_event() {
-        AggregateRoot ar = new AggregateRoot("some-id", randomOrgId()) {
+        AggregateRoot ar = new AggregateRoot("some-id", newOrganizationId()) {
         };
 
         assertNull(ar.getEvents());

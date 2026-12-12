@@ -5,10 +5,9 @@ import com.company.andy.common.model.actor.ActorOrigin;
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.model.actor.PlatformActor;
 import com.company.andy.feature.member.domain.Member;
+import com.company.andy.feature.organization.domain.Organization;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.RandomUtils;
-
-import java.util.UUID;
 
 import static org.apache.commons.lang3.RandomUtils.secure;
 
@@ -28,10 +27,6 @@ public class TestFixture {
         return "SPV" + RandomStringUtils.secure().nextAlphanumeric(10);
     }
 
-    public static String randomDeviceId() {
-        return "DEV" + RandomStringUtils.secure().nextAlphanumeric(10);
-    }
-
     public static String randomUserName() {
         return "UNM" + RandomStringUtils.secure().nextAlphanumeric(5);
     }
@@ -44,49 +39,21 @@ public class TestFixture {
         return "MBR" + RandomStringUtils.secure().nextAlphanumeric(5);
     }
 
-    public static String randomOrgId() {
-        return "ORG" + RandomStringUtils.secure().nextAlphanumeric(10);
-    }
-
-    public static String randomScheduledJobName() {
-        return RandomStringUtils.secure().nextAlphanumeric(10);
-    }
-
-    public static String randomRobotName() {
-        return RandomStringUtils.secure().nextAlphanumeric(10);
-    }
-
-    public static String randomEventHandlerName() {
-        return RandomStringUtils.secure().nextAlphanumeric(10);
-    }
-
     public static OrgActor randomMemberActor() {
-        return Actor.createMemberActor(Member.newMemberId(), randomUserName(), randomOrgId(), RANDOM_ACTOR_ORIGIN);
+        return Actor.createMemberActor(Member.newMemberId(), randomUserName(), Organization.newOrganizationId(), RANDOM_ACTOR_ORIGIN);
     }
 
     public static PlatformActor randomSupervisorActor() {
         return Actor.createSupervisorActor(randomSupervisorId(), randomUserName(), RANDOM_ACTOR_ORIGIN);
     }
 
-    public static OrgActor randomOrgServiceClientActor() {
-        return Actor.createOrgServiceClientActor(randomServiceClientId(), randomOrgId(), RANDOM_ACTOR_ORIGIN);
-    }
-
-    public static PlatformActor randomPlatformServiceClientActor() {
-        return Actor.createPlatformServiceClientActor(randomServiceClientId(), RANDOM_ACTOR_ORIGIN);
-    }
-
     public static PlatformActor randomAnonymousActor() {
         return Actor.createAnonymousActor(RANDOM_ACTOR_ORIGIN);
     }
 
-    public static <T extends Enum<T>> T randomEnum(Class<T> enumClass) {
+    public static <T extends Enum<T>> T randomEnumOf(Class<T> enumClass) {
         T[] constants = enumClass.getEnumConstants();
         return constants[secure().randomInt(0, constants.length)];
-    }
-
-    public static String randomExternalEventId() {
-        return UUID.randomUUID().toString();
     }
 
     public static String randomMobileNumber() {

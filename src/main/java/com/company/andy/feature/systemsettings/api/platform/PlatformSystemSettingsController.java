@@ -2,10 +2,10 @@ package com.company.andy.feature.systemsettings.api.platform;
 
 import com.company.andy.common.configuration.profile.EnableOnlyForLocal;
 import com.company.andy.common.model.actor.PlatformActor;
-import com.company.andy.feature.systemsettings.api.org.query.QSystemSettings;
-import com.company.andy.feature.systemsettings.api.org.query.SystemSettingsQueryService;
 import com.company.andy.feature.systemsettings.api.platform.command.PlatformSystemSettingsCommandService;
 import com.company.andy.feature.systemsettings.api.platform.command.PlatformUpdateSystemBaseSettingsCommand;
+import com.company.andy.feature.systemsettings.api.platform.query.PlatformSystemSettingsQueryService;
+import com.company.andy.feature.systemsettings.api.platform.query.QPlatformSystemSettings;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,17 +26,18 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping(value = "/platform/system-settings")
 public class PlatformSystemSettingsController {
     private final PlatformSystemSettingsCommandService platformSystemSettingsCommandService;
-    private final SystemSettingsQueryService systemSettingsQueryService;
+    private final PlatformSystemSettingsQueryService platformSystemSettingsQueryService;
 
     @Operation(summary = "Get system settings")
     @GetMapping
-    public QSystemSettings getSystemSettings(@AuthenticationPrincipal @NotNull PlatformActor platformActor) {
-        return systemSettingsQueryService.getSystemSettings(platformActor);
+    public QPlatformSystemSettings getSystemSettings(@AuthenticationPrincipal @NotNull PlatformActor platformActor) {
+        return platformSystemSettingsQueryService.getSystemSettings(platformActor);
     }
 
     @Operation(summary = "Update system base settings")
     @PutMapping("/base-settings")
-    public void updateBaseSetting(@RequestBody @Valid PlatformUpdateSystemBaseSettingsCommand command, @AuthenticationPrincipal @NotNull PlatformActor platformActor) {
+    public void updateBaseSetting(@RequestBody @Valid PlatformUpdateSystemBaseSettingsCommand command,
+                                  @AuthenticationPrincipal @NotNull PlatformActor platformActor) {
         platformSystemSettingsCommandService.updateBaseSettings(command, platformActor);
     }
 }
