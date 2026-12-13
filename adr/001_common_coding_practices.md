@@ -16,7 +16,7 @@
 | Domain service                   | `XxxDomainService`                          | `EquipmentDomainService`            |
 | Repository                       | `XxxRepository`                             | `EquipmentRepository`               |
 | Command object in Org API plane                  | `XxxCommand`                                | `CreateEquipmentCommand`            |
-| Command object in Platform API plane                  | `PlatformXxxCommand`                                | `PlatformUpdateSystemBaseSettingsCommand`            |
+| Command object in Platform API plane // todo: add more platform                 | `PlatformXxxCommand`                                | `PlatformUpdateSystemBaseSettingsCommand`            |
 | Command service                  | `XxxCommandService`                         | `EquipmentCommandService`           |
 | Query service                    | `XxxQueryService`                           | `EquipmentQueryService`             |
 | Query request for paged response | `PageXxxQuery`                              | `PageEquipmentsQuery`               |
