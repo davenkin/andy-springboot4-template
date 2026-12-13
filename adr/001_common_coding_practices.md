@@ -15,7 +15,8 @@
 | Event handler                    | `XxxEventHandler`                           | `EquipmentNameUpdatedEventHandler`  |
 | Domain service                   | `XxxDomainService`                          | `EquipmentDomainService`            |
 | Repository                       | `XxxRepository`                             | `EquipmentRepository`               |
-| Command object                   | `XxxCommand`                                | `CreateEquipmentCommand`            |
+| Command object in Org API plane                  | `XxxCommand`                                | `CreateEquipmentCommand`            |
+| Command object in Platform API plane                  | `PlatformXxxCommand`                                | `PlatformUpdateSystemBaseSettingsCommand`            |
 | Command service                  | `XxxCommandService`                         | `EquipmentCommandService`           |
 | Query service                    | `XxxQueryService`                           | `EquipmentQueryService`             |
 | Query request for paged response | `PageXxxQuery`                              | `PageEquipmentsQuery`               |
@@ -24,7 +25,8 @@
 | Rest controller                  | `XxxController`                             | `EquipmentController`               |
 | Controller in Platform API plane | `PlatformXxxController`                     | `PlatformDemoReservationController` |
 | Unit tests                       | `XxxTest`                                   | `EquipmentTest`                     |
-| Integration tests                | `XxxControllerTest` or `XxxIntegrationTest` | `EquipmentControllerTest`           |
+| Integration tests                | `XxxIntegrationTest` | `EventConsumerIntegrationTest`           |
+| Integration tests for controllers             | `XxxControllerTest` | `EquipmentControllerTest`           |
 | Spring Configuration             | `XxxConfiguration`                          | `CacheConfiguration`                |
 | Spring Properties                | `XxxProperties`                             | `CommonProperties`                  |
 | Job scheduler                    | `XxxJobScheduler`                           | `EquipmentJobScheduler`             |
@@ -194,7 +196,7 @@ log.info("Created Equipment[{}].", equipment.getId());
 
 - All caches should be configured
   in [CacheConfiguration](../src/main/java/com/company/andy/common/cache/CacheConfiguration.java) with explict
-  `JacksonJsonRedisSerializer` before use, as otherwise the jackson serialization/deserialization may not work properly:
+  `JacksonJsonRedisSerializer` before use, as otherwise the jackson serialization/deserialization may not work properly. More info about cache please refer to [013_cache_strategy.md](./013_cache_strategy.md).
 
 ```java
   @Bean

@@ -1,5 +1,7 @@
 # Split APIs into multiple planes
 
+// todo: 说明哪些类是特定于api plane的，用于不同plane的主要区别在于用户体系的不同，因此和用户用例直接相关的类基本都是特定于api plane的，比如controller，application service（包括command service和query service），command 对象，query对象等，哪些是plane agnostic的
+
 ## Context
 
 In SaaS systems, the APIs are often divided into the following categories:
