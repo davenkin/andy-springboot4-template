@@ -1,4 +1,4 @@
-package com.company.andy.feature.equipment.scheduledjob;
+package com.company.andy.feature.equipment.scheduling;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MaintenanceReminderScheduledJob {
+public class MaintenanceReminderRunner {
 
     public void run() {
         log.info("MaintenanceReminderScheduledJob started.");

@@ -48,9 +48,9 @@ The `1` in `(class:1)` indicates there can be only one class under a feature pac
     - `eventhandler`(folder:1): Contains all the event handler classes
         - `XxxEventHandler`(class:N): Event handler
     - `infrastructure`(folder:1): Contains infrastructure classes
-    - `scheduledjob`(folder:1): Contains background scheduled jobs that are related to the AggregateRoot
-        - `XxxScheduler`(class:N): Scheduling configuration for the scheduled jobs
-        - `XxxScheduledJob`(class:N): A single background scheduled job
+    - `scheduling`(folder:1): Contains background scheduled runners that are related to the AggregateRoot
+        - `XxxScheduler`(class:N): Scheduling configuration for the scheduled runners
+        - `XxxRunner`(class:N): A single background runner
     - `query`(folder:1): Contains query related classes
         - `XxxQueryService`(class:N): QueryServices
         - `XxxQuery`(class:N): Query request classes
@@ -99,18 +99,18 @@ More detailed explanation:
               Example: [EquipmentCreatedEvent](../src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentCreatedEvent.java).
         - `task`(folder:1): Contains various tasks.
             - `XxxTask`(class:N): A task represents a standalone operation, should end with "Task". Tasks are usually
-              called from scheduled jobs and event handlers.
+              called from scheduled runners and event handlers.
               Example: [CountMaintenanceRecordsForEquipmentTask](../src/main/java/com/company/andy/feature/equipment/domain/task/CountMaintenanceRecordsForEquipmentTask.java).
     - `eventhandler`(folder:1): Contains all the event handler classes.
         - `XxxEventHandler`(class:N): Event handler class, should end with "EventHandler". Example:
           [EquipmentCreatedEventHandler](../src/main/java/com/company/andy/feature/equipment/eventhandler/EquipmentCreatedEventHandler.java).
     - `infrastructure`(folder:1): Contains the infrastructure code that is related to the AggregateRoot.
-    - `scheduledjob`(folder:1):Contains background scheduled jobs that are related to the AggregateRoot.
-        - `XxxScheduledJobScheduler`(class:N): Scheduling configuration, should end with "Scheduler".
-          Example: [EquipmentJobScheduler](../src/main/java/com/company/andy/feature/equipment/scheduledjob/EquipmentJobScheduler.java).
-        - `XxxScheduledJob`(class:N): Represents a background scheduled job, should end with "ScheduledJob". A scheduled job might run multiple tasks.
+    - `scheduling`(folder:1):Contains background scheduled runners that are related to the AggregateRoot.
+        - `XxxScheduler`(class:N): Scheduling configuration, should end with "Scheduler".
+          Example: [EquipmentScheduler](../src/main/java/com/company/andy/feature/equipment/scheduling/EquipmentScheduler.java).
+        - `XxxRunner`(class:N): Represents a background scheduled runner, should end with "Runner". A scheduled runner might run multiple tasks.
           Example:
-          [RemoveOldMaintenanceRecordsScheduledJob](../src/main/java/com/company/andy/feature/maintenance/scheduledjob/RemoveOldMaintenanceRecordsScheduledJob.java).
+          [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/scheduling/RemoveOldMaintenanceRecordsRunner.java).
     - `query`(folder:1): For querying data, "query" represents the "Q"
       in [CQRS](https://microservices.io/patterns/data/cqrs.html). Queries can bypass the domain model and hit database
       directly using what ever means that suit you.

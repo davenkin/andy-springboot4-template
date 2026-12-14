@@ -1,4 +1,4 @@
-package com.company.andy.feature.maintenance.scheduledjob;
+package com.company.andy.feature.equipment.scheduling;
 
 import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.model.actor.Actor;
@@ -18,14 +18,15 @@ import static net.javacrumbs.shedlock.core.LockAssert.assertLocked;
 @DisableForLocalIT
 @RequiredArgsConstructor
 @Configuration(proxyBeanMethods = false)
-public class MaintenanceRecordJobScheduler {
-    private final RemoveOldMaintenanceRecordsScheduledJob removeOldMaintenanceRecordsScheduledJob;
+public class EquipmentScheduler {
+    private final MaintenanceReminderRunner maintenanceReminderRunner;
 
-    @Scheduled(cron = "0 0 2 1 * ?")
-    @SchedulerLock(name = "removeOldMaintenanceRecords")
-    public void removeOldMaintenanceRecords() {
+    @Scheduled(cron = "0 10 2 1 * ?")
+    @SchedulerLock(name = "remindForEquipmentMaintenance")
+    public void remindForEquipmentMaintenance() {
         assertLocked();
-        Actor actor = createScheduledJobActor("removeOldMaintenanceRecords");
-        CurrentActorService.runWithActor(actor, this.removeOldMaintenanceRecordsScheduledJob::run);
+
+        Actor actor = createScheduledJobActor("remindForEquipmentMaintenance");
+        CurrentActorService.runWithActor(actor, maintenanceReminderRunner::run);
     }
 }

@@ -4,6 +4,7 @@ import com.company.andy.IntegrationTest;
 import com.company.andy.common.event.consume.ConsumingEvent;
 import com.company.andy.common.event.consume.ConsumingEventDao;
 import com.company.andy.common.event.publish.PublishingDomainEventDao;
+import com.company.andy.common.event.scheduling.DomainEventHouseKeepingRunner;
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.equipment.domain.event.EquipmentCreatedEvent;
@@ -19,7 +20,7 @@ import static java.time.Instant.now;
 import static java.time.temporal.ChronoUnit.DAYS;
 import static org.junit.jupiter.api.Assertions.*;
 
-class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest {
+class DomainEventHouseKeepingRunnerIntegrationTest extends IntegrationTest {
     @Autowired
     private ConsumingEventDao consumingEventDao;
 
@@ -27,7 +28,7 @@ class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest
     private PublishingDomainEventDao publishingDomainEventDao;
 
     @Autowired
-    private DomainEventHouseKeepingScheduledJob domainEventHouseKeepingScheduledJob;
+    private DomainEventHouseKeepingRunner domainEventHouseKeepingRunner;
 
     @Autowired
     private EquipmentCreatedEventHandler equipmentCreatedEventHandler;
@@ -43,7 +44,7 @@ class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest
         assertNotNull(publishingDomainEventDao.byId(event1.getId()));
         assertNotNull(publishingDomainEventDao.byId(event2.getId()));
 
-        domainEventHouseKeepingScheduledJob.removeOldPublishingDomainEvents(100);
+        domainEventHouseKeepingRunner.removeOldPublishingDomainEvents(100);
 
         assertNull(publishingDomainEventDao.byId(event1.getId()));
         assertNotNull(publishingDomainEventDao.byId(event2.getId()));
@@ -63,7 +64,7 @@ class DomainEventHouseKeepingScheduledJobIntegrationTest extends IntegrationTest
         assertTrue(consumingEventDao.exists(event1.getId(), equipmentCreatedEventHandler));
         assertTrue(consumingEventDao.exists(event2.getId(), equipmentCreatedEventHandler));
 
-        domainEventHouseKeepingScheduledJob.removeOldConsumingDomainEvents(100);
+        domainEventHouseKeepingRunner.removeOldConsumingDomainEvents(100);
 
         assertFalse(consumingEventDao.exists(event1.getId(), equipmentCreatedEventHandler));
         assertTrue(consumingEventDao.exists(event2.getId(), equipmentCreatedEventHandler));

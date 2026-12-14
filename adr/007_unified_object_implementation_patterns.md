@@ -24,7 +24,7 @@ For the same type of objects, we follow the same implementation patterns.
 - [EventHandler](#eventhandler)
 - [Factory](#factory)
 - [Task](#task)
-- [ScheduledJob](#scheduledjob)
+- [Background Runner](#background-runner)
 - [QueryService](#queryservice)
 - [Query](#query)
 - [API response objects](#api-response-objects)
@@ -489,14 +489,15 @@ public class SyncEquipmentNameToMaintenanceRecordsTask {
 }
 ```
 
-### ScheduledJob
+### Background Runner
 
-- A ScheduledJob represents a background operation triggered by a timer
-- ScheduledJobs are quite similar to tasks, the difference is that a ScheduledJob is relatively heavyweight and
+- A background runner represents a background operation triggered by a timer
+- Background runners are quite similar to tasks, the difference is that a background runner is relatively heavyweight and
   addresses a systematic problem, yet a task handle a single specific problem
+- Background runners are often triggered by schedulers.
 
 Example
-ScheduledJob [RemoveOldMaintenanceRecordsScheduledJob](../src/main/java/com/company/andy/feature/maintenance/scheduledjob/RemoveOldMaintenanceRecordsScheduledJob.java):
+background runner [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/scheduling/RemoveOldMaintenanceRecordsRunner.java):
 
 ```java
 @Slf4j

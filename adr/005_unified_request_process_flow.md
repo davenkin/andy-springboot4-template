@@ -367,7 +367,7 @@ Scheduler --> Timer: success
 @enduml
 ```
 
-1. First create a scheduler in the `scheduledjob` package:
+1. First create a scheduler in the `scheduling` package:
 
 ```java
 @Slf4j

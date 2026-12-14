@@ -1,4 +1,4 @@
-package com.company.andy.feature.maintenance.scheduledjob;
+package com.company.andy.feature.maintenance.scheduling;
 
 import com.company.andy.feature.maintenance.domain.task.RemoveOldMaintenanceRecordsTask;
 import lombok.RequiredArgsConstructor;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class RemoveOldMaintenanceRecordsScheduledJob {
+public class RemoveOldMaintenanceRecordsRunner {
     private static final int KEEP_DAYS = 180;
     private final RemoveOldMaintenanceRecordsTask removeOldMaintenanceRecordsTask;
 

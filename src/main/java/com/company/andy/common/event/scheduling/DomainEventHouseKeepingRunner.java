@@ -1,4 +1,4 @@
-package com.company.andy.common.event;
+package com.company.andy.common.event.scheduling;
 
 import com.mongodb.client.result.DeleteResult;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import static org.springframework.data.mongodb.core.query.Criteria.where;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class DomainEventHouseKeepingScheduledJob {
+public class DomainEventHouseKeepingRunner {
     private final MongoTemplate mongoTemplate;
 
     @Retryable(multiplier = 3, maxRetries = 3)

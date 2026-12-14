@@ -1,4 +1,4 @@
-package com.company.andy.common.event;
+package com.company.andy.common.event.scheduling;
 
 import com.company.andy.common.configuration.profile.DisableForLocalIT;
 import com.company.andy.common.event.publish.DomainEventPublisher;
@@ -17,9 +17,9 @@ import static net.javacrumbs.shedlock.core.LockAssert.assertLocked;
 @Component
 @DisableForLocalIT
 @RequiredArgsConstructor
-public class DomainEventJobScheduler {
+public class DomainEventScheduler {
     private final DomainEventPublisher domainEventPublisher;
-    private final DomainEventHouseKeepingScheduledJob domainEventHouseKeepingScheduledJob;
+    private final DomainEventHouseKeepingRunner domainEventHouseKeepingRunner;
 
     // Runs every 5 minutes to publish staged DomainEvents in case the real time publishing mechanism fails
     // This job should not use @SchedulerLock as DomainEventPublisher.publishStagedDomainEvents() already uses an internal distributed lock
@@ -41,13 +41,13 @@ public class DomainEventJobScheduler {
 
     private void doRemoveOldDomainEvents() {
         try {
-            domainEventHouseKeepingScheduledJob.removeOldPublishingDomainEvents(180);
+            domainEventHouseKeepingRunner.removeOldPublishingDomainEvents(180);
         } catch (Throwable t) {
             log.error("Failed remove old publishing DomainEvents from mongo.", t);
         }
 
         try {
-            domainEventHouseKeepingScheduledJob.removeOldConsumingDomainEvents(180);
+            domainEventHouseKeepingRunner.removeOldConsumingDomainEvents(180);
         } catch (Throwable t) {
             log.error("Failed remove old consuming DomainEvents from mongo.", t);
         }

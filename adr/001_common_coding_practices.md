@@ -29,9 +29,9 @@
 | Integration tests for controllers             | `XxxControllerTest` | `EquipmentControllerTest`           |
 | Spring Configuration             | `XxxConfiguration`                          | `CacheConfiguration`                |
 | Spring Properties                | `XxxProperties`                             | `CommonProperties`                  |
-| Job scheduler                    | `XxxJobScheduler`                           | `EquipmentJobScheduler`             |
-| Scheduled job                    | `XxxScheduledJob`                           | `EquipmentScheduledJob`             |
-| Database migration               | `MigrationNnn_Xxx`                          | `Migration002_BaseSetup`            |
+| Background runners                    | `XxxRunner`                           | `EquipmentJobScheduler`             |
+| Background runner scheduler                    | `XxxScheduler`                           | `EquipmentScheduledJob`             |
+| Database migration               | `MigrationXYZ_Xxx`                          | `Migration002_BaseSetup`            |
 
 - Do not rely on databases to generate IDs, instead generate IDs within your own code
   using [SnowflakeIdGenerator.newSnowflakeId()](../src/main/java/com/company/andy/common/utils/SnowflakeIdGenerator.java).

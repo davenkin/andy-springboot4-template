@@ -1,4 +1,4 @@
-package com.company.andy.feature.maintenance.scheduledjob;
+package com.company.andy.feature.maintenance.scheduling;
 
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.AggregateRoot;
@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 
-class RemoveOldMaintenanceRecordsScheduledJobTest extends IntegrationTest {
+class RemoveOldMaintenanceRecordsRunnerIntegrationTest extends IntegrationTest {
     @Autowired
     private MaintenanceRecordCommandService maintenanceRecordCommandService;
 
@@ -31,7 +31,7 @@ class RemoveOldMaintenanceRecordsScheduledJobTest extends IntegrationTest {
     private EquipmentCommandService equipmentCommandService;
 
     @Autowired
-    private RemoveOldMaintenanceRecordsScheduledJob removeOldMaintenanceRecordsScheduledJob;
+    private RemoveOldMaintenanceRecordsRunner removeOldMaintenanceRecordsRunner;
 
     @Autowired
     private MaintenanceRecordRepository maintenanceRecordRepository;
@@ -50,7 +50,7 @@ class RemoveOldMaintenanceRecordsScheduledJobTest extends IntegrationTest {
         mongoTemplate.updateFirst(query, update, MaintenanceRecord.class);
 
         // Execute
-        removeOldMaintenanceRecordsScheduledJob.run();
+        removeOldMaintenanceRecordsRunner.run();
 
         // Verify
         assertFalse(maintenanceRecordRepository.exists(oldMaintenanceRecordId));

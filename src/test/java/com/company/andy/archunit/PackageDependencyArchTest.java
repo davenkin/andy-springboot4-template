@@ -32,10 +32,10 @@ class PackageDependencyArchTest {
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
                     "..com.company.andy.feature..infrastructure..",
-                    "..com.company.andy.feature..scheduledjob.."
+                    "..com.company.andy.feature..scheduling.."
             )
             .because(
-                    "We use the following packages to house all business classes: command, controller, domain, eventhandler, infrastructure, scheduledjob, query.");
+                    "We use the following packages to house all business classes: command, controller, domain, eventhandler, infrastructure, scheduling, query.");
 
     @ArchTest
     static final ArchRule domain_classes_should_not_depend_on_outer_packages = noClasses()
@@ -45,7 +45,7 @@ class PackageDependencyArchTest {
                     "..com.company.andy.feature..api..",
                     "..com.company.andy.feature..eventhandler..",
                     "..com.company.andy.feature..infrastructure..",
-                    "..com.company.andy.feature..scheduledjob..")
+                    "..com.company.andy.feature..scheduling..")
             .because(
                     "Domain package is most important part of the application and reside in the kernel of the architecture, it should only contain business logic and should not depend on other outer packages.");
 
@@ -93,7 +93,7 @@ class PackageDependencyArchTest {
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
                     "..com.company.andy.feature..infrastructure..",
-                    "..com.company.andy.feature..scheduledjob.."
+                    "..com.company.andy.feature..scheduling.."
             )
             .should().dependOnClassesThat()
             .belongToAnyOf(
@@ -117,7 +117,7 @@ class PackageDependencyArchTest {
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
                     "..com.company.andy.feature..infrastructure..",
-                    "..com.company.andy.feature..scheduledjob.."
+                    "..com.company.andy.feature..scheduling.."
             )
             .should().dependOnClassesThat()
             .resideInAnyPackage("tools.jackson.databind.node")
@@ -144,7 +144,7 @@ class PackageDependencyArchTest {
                     "..com.company.andy.feature..domain..",
                     "..com.company.andy.feature..eventhandler..",
                     "..com.company.andy.feature..infrastructure..",
-                    "..com.company.andy.feature..scheduledjob.."
+                    "..com.company.andy.feature..scheduling.."
             ).should().dependOnClassesThat()
             .resideInAnyPackage("org.springframework.security..")
             .because(
