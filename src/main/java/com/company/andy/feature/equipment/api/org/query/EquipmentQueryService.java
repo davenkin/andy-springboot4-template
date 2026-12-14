@@ -1,6 +1,7 @@
 package com.company.andy.feature.equipment.api.org.query;
 
 import com.company.andy.common.model.AggregateRoot;
+import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.common.utils.PagedResponse;
 import com.company.andy.feature.equipment.domain.Equipment;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
@@ -27,8 +28,8 @@ public class EquipmentQueryService {
     private final MongoTemplate mongoTemplate;
     private final EquipmentRepository equipmentRepository;
 
-    public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, String orgId) {
-        Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgId);
+    public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, OrgActor orgActor) {
+        Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgActor.getOrgId());
 
         if (isNotBlank(query.getSearch())) {
             criteria.and(Equipment.Fields.name).regex(query.getSearch());
@@ -55,8 +56,8 @@ public class EquipmentQueryService {
         return new PagedResponse<>(equipments, pageable, count);
     }
 
-    public QDetailedEquipment getEquipmentDetail(String equipmentId, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
+    public QDetailedEquipment getEquipmentDetail(String equipmentId, OrgActor orgActor) {
+        Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
         return QDetailedEquipment.builder()
                 .id(equipment.getId())
                 .orgId(equipment.getOrgId())
@@ -67,7 +68,7 @@ public class EquipmentQueryService {
                 .build();
     }
 
-    public List<EquipmentSummary> getAllEquipmentSummaries(String orgId) {
-        return equipmentRepository.cachedEquipmentSummaries(orgId).summaries();
+    public List<EquipmentSummary> getAllEquipmentSummaries(OrgActor orgActor) {
+        return equipmentRepository.cachedEquipmentSummaries(orgActor.getOrgId()).summaries();
     }
 }

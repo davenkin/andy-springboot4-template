@@ -79,21 +79,21 @@ public class EquipmentController {
     @PostMapping("/paged")
     public PagedResponse<QPagedEquipment> pageEquipments(
             @RequestBody @Valid PageEquipmentsQuery query,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        return this.equipmentQueryService.pageEquipments(query, actor.getOrgId());
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return this.equipmentQueryService.pageEquipments(query, orgActor);
     }
 
     @Operation(summary = "Get an equipment's detail")
     @GetMapping("/{id}")
     public QDetailedEquipment getEquipmentDetail(
             @PathVariable("id") @NotBlank String equipmentId,
-            @AuthenticationPrincipal @NotNull OrgActor actor) {
-        return this.equipmentQueryService.getEquipmentDetail(equipmentId, actor.getOrgId());
+            @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return this.equipmentQueryService.getEquipmentDetail(equipmentId, orgActor);
     }
 
     @Operation(summary = "Get all equipment summaries for an organization")
     @GetMapping("/summaries")
-    public List<EquipmentSummary> getAllEquipmentSummaries(@AuthenticationPrincipal @NotNull OrgActor actor) {
-        return this.equipmentQueryService.getAllEquipmentSummaries(actor.getOrgId());
+    public List<EquipmentSummary> getAllEquipmentSummaries(@AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return this.equipmentQueryService.getAllEquipmentSummaries(orgActor);
     }
 }
