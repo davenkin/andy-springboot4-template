@@ -35,7 +35,7 @@ todo:
 - [ ] 文档说明，对于有actor作为参数的方法，actor需要作为最后一个参数传入
 - [ ] 文档说明：目录结构有变
 - [ ] 文档说明：platform的命名前缀
-- [ ] ScheduledJob引用的地方需要消除
+- [ ] ScheduledJob引用的地方需要消除,background runner -> runner
 ## Introduction
 
 This is a template Spring Boot 4 project with the following features:
