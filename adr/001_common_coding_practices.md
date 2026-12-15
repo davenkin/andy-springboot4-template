@@ -9,7 +9,7 @@
 |----------------------------------|---------------------------------------------|-------------------------------------|
 | Aggregate root                   | `Xxx`                                       | `Equipment`                         |
 | Summary info of an object        | `XxxSummary`                                | `EquipmentSummary`                  |
-| Task                             | `XxxTask`                                   | `RemoveOldMaintenanceRecordsTask`   |
+| Runner                             | `XxxRunner`                                   | `RemoveOldMaintenanceRecordsRunner`   |
 | Factory                          | `XxxFactory`                                | `EquipmentFactory`                  |
 | Domain event                     | `XxxEvent`                                  | `EquipmentNameUpdatedEvent`         |
 | Event handler                    | `XxxEventHandler`                           | `EquipmentNameUpdatedEventHandler`  |

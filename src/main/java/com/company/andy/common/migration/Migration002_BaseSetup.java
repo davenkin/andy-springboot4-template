@@ -24,7 +24,7 @@ public class Migration002_BaseSetup {
     @Execution
     public void execute(MongoTemplate mongoTemplate) {
         ensurePublishingDomainEventIndexes(mongoTemplate);
-        ensureConsumingDomainEventIndexes(mongoTemplate);
+        ensureConsumingEventIndexes(mongoTemplate);
         ensureEquipmentIndexes(mongoTemplate);
         ensureMaintenanceRecordIndexes(mongoTemplate);
     }
@@ -36,7 +36,7 @@ public class Migration002_BaseSetup {
         indexOperations.createIndex(new Index().on(PublishingDomainEvent.Fields.raisedAt, DESC).named("idx_raisedAt"));
     }
 
-    private void ensureConsumingDomainEventIndexes(MongoTemplate mongoTemplate) {
+    private void ensureConsumingEventIndexes(MongoTemplate mongoTemplate) {
         IndexOperations indexOperations = mongoTemplate.indexOps(ConsumingEvent.class);
         indexOperations.createIndex(new Index()
                 .on(ConsumingEvent.Fields.eventId, DESC)

@@ -5,13 +5,13 @@ import lombok.extern.slf4j.Slf4j;
 // Mainly used by places where multiple operations should be executed independently
 
 @Slf4j
-public class ExceptionSwallowRunner {
+public class SilentExecutor {
 
-    public static void run(Runnable runnable) {
+    public static void execute(Runnable runnable) {
         try {
             runnable.run();
         } catch (Exception ex) {
-            log.error("Failed to run: ", ex);
+            log.error("Failed to execute: ", ex);
         }
     }
 }

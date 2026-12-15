@@ -118,7 +118,7 @@ class ActorTest {
     void should_create_scheduled_job_actor() {
         String jobName = "some-scheduled-job-name";
 
-        PlatformActor actor = Actor.createScheduledJobActor(jobName);
+        PlatformActor actor = Actor.createSchedulerActor(jobName);
 
         assertEquals(jobName, actor.getId());
         assertEquals(jobName, actor.getName());

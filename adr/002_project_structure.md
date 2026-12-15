@@ -107,10 +107,10 @@ More detailed explanation:
     - `infrastructure`(folder:1): Contains the infrastructure code that is related to the AggregateRoot.
     - `scheduling`(folder:1):Contains background scheduled runners that are related to the AggregateRoot.
         - `XxxScheduler`(class:N): Scheduling configuration, should end with "Scheduler".
-          Example: [EquipmentScheduler](../src/main/java/com/company/andy/feature/equipment/scheduling/EquipmentScheduler.java).
+          Example: [EquipmentScheduler](../src/main/java/com/company/andy/feature/equipment/schedule/EquipmentScheduler.java).
         - `XxxRunner`(class:N): Represents a background scheduled runner, should end with "Runner". A scheduled runner might run multiple tasks.
           Example:
-          [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/scheduling/RemoveOldMaintenanceRecordsRunner.java).
+          [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsRunner.java).
     - `query`(folder:1): For querying data, "query" represents the "Q"
       in [CQRS](https://microservices.io/patterns/data/cqrs.html). Queries can bypass the domain model and hit database
       directly using what ever means that suit you.

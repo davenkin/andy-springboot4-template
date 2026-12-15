@@ -1,8 +1,8 @@
 package com.company.andy.feature.maintenance.eventhandler;
 
 import com.company.andy.common.event.consume.AbstractEventHandler;
-import com.company.andy.common.utils.ExceptionSwallowRunner;
-import com.company.andy.feature.equipment.domain.task.CountMaintenanceRecordsForEquipmentTask;
+import com.company.andy.common.utils.SilentExecutor;
+import com.company.andy.feature.equipment.domain.runner.CountMaintenanceRecordsForEquipmentRunner;
 import com.company.andy.feature.maintenance.domain.event.MaintenanceRecordDeletedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,11 +15,11 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class MaintenanceRecordDeletedEventHandler extends AbstractEventHandler<MaintenanceRecordDeletedEvent> {
-    private final CountMaintenanceRecordsForEquipmentTask countMaintenanceRecordsForEquipmentTask;
+    private final CountMaintenanceRecordsForEquipmentRunner countMaintenanceRecordsForEquipmentRunner;
 
     @Override
     public void handle(MaintenanceRecordDeletedEvent event) {
-        ExceptionSwallowRunner.run(() -> countMaintenanceRecordsForEquipmentTask.run(event.getEquipmentId()));
+        SilentExecutor.execute(() -> countMaintenanceRecordsForEquipmentRunner.run(event.getEquipmentId()));
     }
 
     @Override

@@ -411,7 +411,7 @@ public abstract class EquipmentUpdatedEvent extends DomainEvent {
 - Event handlers serve similar purposes as CommandServices in that they both result in data state changes in the
   software, and they both are facade which orchestrate other components(mainly the domain model) but does not contain
   business logic by themselves
-- Event handlers can use `ExceptionSwallowRunner` to run multiple independent operations, in which exceptions raised in
+- Event handlers can use `SilentExecutor` to run multiple independent operations, in which exceptions raised in
   one operation does not affect other operations
 
 Example event
@@ -426,7 +426,7 @@ public class EquipmentDeletedEventEventHandler extends AbstractEventHandler<Equi
 
     @Override
     public void handle(EquipmentDeletedEvent event) {
-        ExceptionSwallowRunner.run(() -> deleteAllMaintenanceRecordsUnderEquipmentTask.run(event.getEquipmentId()));
+        SilentExecutor.execute(() -> deleteAllMaintenanceRecordsUnderEquipmentTask.run(event.getEquipmentId()));
     }
 }
 ```
@@ -497,7 +497,7 @@ public class SyncEquipmentNameToMaintenanceRecordsTask {
 - Background runners are often triggered by schedulers.
 
 Example
-background runner [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/scheduling/RemoveOldMaintenanceRecordsRunner.java):
+background runner [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsRunner.java):
 
 ```java
 @Slf4j

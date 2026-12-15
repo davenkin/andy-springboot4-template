@@ -1,9 +1,9 @@
 package com.company.andy.feature.maintenance.eventhandler;
 
 import com.company.andy.common.event.consume.AbstractEventHandler;
-import com.company.andy.common.utils.ExceptionSwallowRunner;
+import com.company.andy.common.utils.SilentExecutor;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
-import com.company.andy.feature.equipment.domain.task.CountMaintenanceRecordsForEquipmentTask;
+import com.company.andy.feature.equipment.domain.runner.CountMaintenanceRecordsForEquipmentRunner;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecordRepository;
 import com.company.andy.feature.maintenance.domain.event.MaintenanceRecordCreatedEvent;
 import lombok.RequiredArgsConstructor;
@@ -17,14 +17,14 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class MaintenanceRecordCreatedEventHandler extends AbstractEventHandler<MaintenanceRecordCreatedEvent> {
-    private final CountMaintenanceRecordsForEquipmentTask countMaintenanceRecordsForEquipmentTask;
+    private final CountMaintenanceRecordsForEquipmentRunner countMaintenanceRecordsForEquipmentRunner;
     private final EquipmentRepository equipmentRepository;
     private final MaintenanceRecordRepository maintenanceRecordRepository;
 
     @Override
     public void handle(MaintenanceRecordCreatedEvent event) {
-        ExceptionSwallowRunner.run(() -> countMaintenanceRecordsForEquipmentTask.run(event.getEquipmentId()));
-        ExceptionSwallowRunner.run(() -> updateEquipmentStatus(event.getEquipmentId()));
+        SilentExecutor.execute(() -> countMaintenanceRecordsForEquipmentRunner.run(event.getEquipmentId()));
+        SilentExecutor.execute(() -> updateEquipmentStatus(event.getEquipmentId()));
     }
 
     private void updateEquipmentStatus(String equipmentId) {

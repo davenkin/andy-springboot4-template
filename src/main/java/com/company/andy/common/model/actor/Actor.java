@@ -10,7 +10,7 @@ import lombok.experimental.FieldNameConstants;
 
 import java.time.Instant;
 
-import static com.company.andy.common.model.actor.ActorOrigin.fromScheduledJob;
+import static com.company.andy.common.model.actor.ActorOrigin.fromScheduler;
 import static com.company.andy.common.model.actor.PrincipalType.*;
 import static com.company.andy.common.utils.CommonUtils.requireNonBlank;
 import static java.util.Objects.requireNonNull;
@@ -90,8 +90,8 @@ public abstract class Actor {
         return new PlatformActor(clientId, null, PLATFORM_SERVICE_CLIENT, origin);
     }
 
-    public static PlatformActor createScheduledJobActor(String jobName) {
-        return new PlatformActor(jobName, jobName, ROBOT, fromScheduledJob(jobName));
+    public static PlatformActor createSchedulerActor(String jobName) {
+        return new PlatformActor(jobName, jobName, ROBOT, fromScheduler(jobName));
     }
 
     public static PlatformActor createEventHandlerActor(String handlerName, ActorOrigin origin) {

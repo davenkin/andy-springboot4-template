@@ -31,9 +31,9 @@ public record ActorOrigin(ActorOriginChannel type, String originId) {
         return new ActorOrigin(channel, "%s[%s]".formatted(httpMethod, path));
     }
 
-    public static ActorOrigin fromScheduledJob(String jobName) {
-        requireNonBlank(jobName, "jobName must not be blank.");
-        return new ActorOrigin(SCHEDULED_JOB, jobName);
+    public static ActorOrigin fromScheduler(String schedulerName) {
+        requireNonBlank(schedulerName, "schedulerName must not be blank.");
+        return new ActorOrigin(SCHEDULED_JOB, schedulerName);
     }
 
     public static ActorOrigin fromEvent(String eventClass, String eventId) {

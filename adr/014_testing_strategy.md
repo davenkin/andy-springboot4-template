@@ -24,7 +24,7 @@ We write integration tests for:
 - Event handlers, both internal DomainEvents and external events,
   e.g. [ExternalMaintenanceRecordCreatedEventHandlerTest](../src/test/java/com/company/andy/feature/maintenance/eventhandler/external/ExternalMaintenanceRecordCreatedEventHandlerTest.java)
 - Jobs,
-  e.g. [RemoveOldMaintenanceRecordsScheduledJobTest](../src/test/java/com/company/andy/feature/maintenance/scheduling/RemoveOldMaintenanceRecordsScheduledJobTest.java)
+  e.g. [RemoveOldMaintenanceRecordsScheduledJobTest](../src/test/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsScheduledJobTest.java)
 
 No need to write tests for:
 

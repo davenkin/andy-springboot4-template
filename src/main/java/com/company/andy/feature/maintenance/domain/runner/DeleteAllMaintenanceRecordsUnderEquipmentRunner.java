@@ -1,4 +1,4 @@
-package com.company.andy.feature.maintenance.domain.task;
+package com.company.andy.feature.maintenance.domain.runner;
 
 import com.company.andy.feature.maintenance.domain.MaintenanceRecord;
 import com.mongodb.client.result.DeleteResult;
@@ -12,13 +12,13 @@ import static com.company.andy.common.utils.CommonUtils.requireNonBlank;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 import static org.springframework.data.mongodb.core.query.Query.query;
 
-// Tasks are one-time operation which operates on single or multiple objects.
-// Task can use either Repository or MongoTemplate to access database.
+// Runners are background operations which operate on single or multiple objects.
+// Runners can use either Repository or MongoTemplate to access database.
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class DeleteAllMaintenanceRecordsUnderEquipmentTask {
+public class DeleteAllMaintenanceRecordsUnderEquipmentRunner {
     private final MongoTemplate mongoTemplate;
 
     public void run(String equipmentId) {

@@ -36,6 +36,10 @@ todo:
 - [ ] 文档说明：目录结构有变
 - [ ] 文档说明：platform的命名前缀
 - [ ] ScheduledJob引用的地方需要消除,background runner -> runner
+- [ ] 文档说明，有几种servie，commandservice，queryservice，applicationservice，domainservice，未加特殊说明的service，都是domainservice
+- [ ] 检查scheduledjob，schduling的引用，改正之
+- [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。
+
 ## Introduction
 
 This is a template Spring Boot 4 project with the following features:

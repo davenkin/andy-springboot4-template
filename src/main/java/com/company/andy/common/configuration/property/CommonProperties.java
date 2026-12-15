@@ -9,5 +9,7 @@ import org.springframework.validation.annotation.Validated;
 public record CommonProperties(boolean enableRateLimiter,
                                @NotNull String orgJwtIssuer,
                                @NotNull String platformJwtIssuer,
-                               @NotNull String deviceJwtIssuer) {
+                               @NotNull String deviceJwtIssuer,
+                               int publishingDomainEventKeepDays,
+                               int consumingEventKeepDays) {
 }

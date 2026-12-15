@@ -1,9 +1,9 @@
 package com.company.andy.feature.equipment.eventhandler;
 
 import com.company.andy.common.event.consume.AbstractEventHandler;
-import com.company.andy.common.utils.ExceptionSwallowRunner;
+import com.company.andy.common.utils.SilentExecutor;
 import com.company.andy.feature.equipment.domain.event.EquipmentNameUpdatedEvent;
-import com.company.andy.feature.maintenance.domain.task.SyncEquipmentNameToMaintenanceRecordsTask;
+import com.company.andy.feature.maintenance.domain.runner.SyncEquipmentNameToMaintenanceRecordsRunner;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -14,11 +14,11 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class EquipmentNameUpdatedEventHandler extends AbstractEventHandler<EquipmentNameUpdatedEvent> {
-    private final SyncEquipmentNameToMaintenanceRecordsTask syncEquipmentNameToMaintenanceRecordsTask;
+    private final SyncEquipmentNameToMaintenanceRecordsRunner syncEquipmentNameToMaintenanceRecordsRunner;
 
     @Override
     public void handle(EquipmentNameUpdatedEvent event) {
-        ExceptionSwallowRunner.run(() -> syncEquipmentNameToMaintenanceRecordsTask.run(event.getEquipmentId()));
+        SilentExecutor.execute(() -> syncEquipmentNameToMaintenanceRecordsRunner.run(event.getEquipmentId()));
     }
 
     @Override
