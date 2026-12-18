@@ -1,5 +1,6 @@
 package com.company.andy.feature.equipment.domain;
 
+import com.company.andy.feature.equipment.domain.service.EquipmentDomainService;
 import com.company.andy.feature.organization.domain.Organization;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
