@@ -2,9 +2,9 @@ package com.company.andy.feature.equipment.api.org.command;
 
 import com.company.andy.common.model.actor.OrgActor;
 import com.company.andy.feature.equipment.domain.Equipment;
-import com.company.andy.feature.equipment.domain.service.EquipmentDomainService;
 import com.company.andy.feature.equipment.domain.EquipmentFactory;
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
+import com.company.andy.feature.equipment.domain.service.EquipmentDomainService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

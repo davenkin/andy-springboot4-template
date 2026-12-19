@@ -18,8 +18,8 @@ import static org.springframework.data.domain.Sort.Direction.DESC;
 // Class name should follow format: "Migration[3 digits index]_[SimpleDescriptionOfYourMigration]"
 
 @Slf4j
-@ChangeUnit(id = "Migration002_BaseSetup", order = "002", author = "andy", transactional = false)
-public class Migration002_BaseSetup {
+@ChangeUnit(id = "Migration_002_BaseSetup", order = "002", author = "andy", transactional = false)
+public class Migration_002_BaseSetup {
 
     @Execution
     public void execute(MongoTemplate mongoTemplate) {

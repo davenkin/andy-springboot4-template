@@ -1,7 +1,6 @@
 package com.company.andy.common.security;
 
 import com.company.andy.common.model.actor.Actor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -11,7 +10,6 @@ import java.util.Set;
 import static com.company.andy.common.tracing.ActorMdcSupport.runWithMdc;
 import static java.util.Objects.requireNonNull;
 
-@Slf4j
 public class CurrentActorService {
 
     public static Optional<Actor> currentActor() {

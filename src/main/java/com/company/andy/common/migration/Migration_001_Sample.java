@@ -6,10 +6,10 @@ import io.mongock.api.annotations.RollbackExecution;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.mongodb.core.MongoTemplate;
 
-// Class name should follow format: "Migration[3 digits index]_[SimpleDescriptionOfYourMigration]"
+// Class name should follow format: "Migration_[3 digits index]_[SimpleDescriptionOfYourMigration]"
 @Slf4j
-@ChangeUnit(id = "Migration001_Sample", order = "001", author = "andy")
-public class Migration001_Sample {
+@ChangeUnit(id = "Migration_001_Sample", order = "001", author = "andy")
+public class Migration_001_Sample {
 
     @Execution
     public void execute(MongoTemplate mongoTemplate) {

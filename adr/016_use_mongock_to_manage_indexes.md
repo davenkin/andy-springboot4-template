@@ -20,12 +20,12 @@ the index operation scripts as database migrations.
 
 - Create a Mongock change log class under `src/main/java/com/company/andy/common/migration` folder. Class name should
   follow this format:
-  `Migration[3 digits index]_[SimpleDescriptionOfYourMigration]`. For example `Migration002_BaseSetup.java`:
+  `Migration[3 digits index]_[SimpleDescriptionOfYourMigration]`. For example `Migration_002_BaseSetup.java`:
 
 ```java
 @Slf4j
-@ChangeUnit(id = "Migration002_BaseSetup", order = "002", author = "andy", transactional = false)
-public class Migration002_BaseSetup {
+@ChangeUnit(id = "Migration_002_BaseSetup", order = "002", author = "andy", transactional = false)
+public class Migration_002_BaseSetup {
 }
 ```
 

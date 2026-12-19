@@ -31,7 +31,7 @@
 | Spring Properties                | `XxxProperties`                             | `CommonProperties`                  |
 | Background runners                    | `XxxRunner`                           | `EquipmentJobScheduler`             |
 | Background runner scheduler                    | `XxxScheduler`                           | `EquipmentScheduledJob`             |
-| Database migration               | `MigrationXYZ_Xxx`                          | `Migration002_BaseSetup`            |
+| Database migration               | `Migration_XYZ_Xxx`                          | `Migration_002_BaseSetup`            |
 
 - Do not rely on databases to generate IDs, instead generate IDs within your own code
   using [SnowflakeIdGenerator.newSnowflakeId()](../src/main/java/com/company/andy/common/utils/SnowflakeIdGenerator.java).
@@ -305,11 +305,11 @@ await().atMost(ofMillis(2000))
 ```
 
 - [Mongock](https://mongock.io/) is used for database migration, please refer
-  to [Migration001_Sample](../src/main/java/com/company/andy/common/migration/Migration001_Sample.java) as a template
+  to [Migration_001_Sample](../src/main/java/com/company/andy/common/migration/Migration_001_Sample.java) as a template
   when creating your own migrations.
 
 - Database indexes should be managed by Mongock migrations,
-  take [Migration002_BaseSetup](../src/main/java/com/company/andy/common/migration/Migration002_BaseSetup.java) as an
+  take [Migration_002_BaseSetup](../src/main/java/com/company/andy/common/migration/Migration_002_BaseSetup.java) as an
   example. Also, make sure that every index has a specified name for better index maintainability.
 
 - [RateLimiter](../src/main/java/com/company/andy/common/ratelimiter/RateLimiter.java) can be used for rate limiting.
