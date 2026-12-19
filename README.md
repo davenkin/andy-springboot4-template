@@ -40,6 +40,8 @@ todo:
 - [ ] 检查scheduledjob，schduling的引用，改正之
 - [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。
 - [ ] 文档domain/service
+- [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。runner通常会直接完成对数据库的写入，而domain service更多是更新聚合根的状态，写数据库的操作通常通过command service完成。
+
 
 ## Introduction
 
