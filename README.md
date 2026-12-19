@@ -1,11 +1,7 @@
 todo:
-- domain layer should not access actor,
-- split actor into orgactor and platformactor
 - every application service should accept actor as parameter as authorization checks rely on it
 - platform api plane and org api plane have different application service layer, but share the same domain layer
-- event handler and scheduled job do not carry actor
 - current existing actor per thread model still holds and should be kept
-- mcp should be categorised by api planes as well
 - api plane contains controller, command, query, application service, this is because different api planes have different user cases
 - directory change:
   - feature
@@ -34,8 +30,6 @@ todo:
 - [ ] 文档说明platform actor和org actor要执行的业务具有本质区别
 - [ ] 文档说明，对于有actor作为参数的方法，actor需要作为最后一个参数传入
 - [ ] 文档说明：目录结构有变
-- [ ] 文档说明：platform的命名前缀
-- [ ] ScheduledJob引用的地方需要消除,background runner -> runner
 - [ ] 文档说明，有几种servie，commandservice，queryservice，applicationservice，domainservice，未加特殊说明的service，都是domainservice
 - [ ] 检查scheduledjob，schduling的引用，改正之
 - [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。
