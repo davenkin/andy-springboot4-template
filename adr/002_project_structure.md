@@ -15,7 +15,8 @@ code by business entities([AggregateRoot](https://martinfowler.com/bliki/DDD_Agg
 technical layers.
 
 This approach is more intuitive and easier to understand, as it allows developers to focus on the business first.
-Developers can easily get an overall idea of what this application does by a simple glimpse at the high level business packages.
+Developers can easily get an overall idea of what this application does by a simple glimpse at the high level business
+packages.
 
 ## Implementation
 
@@ -24,37 +25,55 @@ At the top level, there are two packages:
 - `common`: contains all common code, such as Spring configuration, event infrastructure and database migration etc.
 - `feature`: contains all domain feature code categorised by business entities
 
-
-Keep the folder structure as flat as possible. The AggregateRoot is at the highest level under a
-feature package, then followed by other technical layers, use the following structure:
+Keep the folder structure as flat as possible. The AggregateRoot is at the highest level under the
+`feature` package, then followed by other technical layers, use the following structure:
 
 The `1` in `(class:1)` indicates there can be only one class under a feature package, `(class:N)` for multiple.
 
-- `AggregateRoot name`(folder:1): Top level package for a major business entity, such as `equipment`
-    - `command`(folder:1):
-        - `XxxCommandService`(class:1): CommandService
-        - `XxxCommand`(class:N): Command object classes
-    - `controller`(folder:1)
-        - `XxxController`(class:1): Spring MVC controller
-    - `domain`(folder:1)
-        - `Xxx`(class:N): Domain objects such as AggregateRoots, entities and ValueObjects, they hold business logic.
+- `AggregateRoot name in lowercase`(folder:1): Top level package for a major business entity, such as `equipment`, an AggregateRoot represents a major business entity
+    - `api`(folder:1): Contains API related classes, including Controller, Query, Response, CommandService, QueryService. It's further divided into 3 planes: Org API plane, Platform API plane and Device API plane.
+        - `org`(folder:1): Contains all API related classes under Org API plane
+            - `command`(folder:1): Contains command related classes,For sending commands to the application, "command" represents the "C"
+              in [CQRS](https://microservices.io/patterns/data/cqrs.html).
+                - `XxxCommandService`(class:1): CommandService, the
+                  facade [application service](https://ddd-practitioners.com/home/glossary/application-service/)
+                  class for commands, should end with "CommandService". Every public method in CommandService represents a
+                  single use case. CommandServices should NOT contain business logic, instead they orchestrate other components in the `domain` pakcage
+                  to
+                  fulfil use cases.
+                - `XxxCommand`(class:N): Command object classes, it contains the data that you want to send to the
+                  application, should end with "Command".
+            - `query`(folder:1): Contains query related classes
+                - `XxxQueryService`(class:N): QueryServices
+                - `XxxQuery`(class:N): Query request classes
+                - `QXxx`(class:N): Query response classes
+            - `XxxController`(class:1): Spring MVC controller
+        - `platform`(folder:1): Platform API plane
+            - `command`(folder:1): Contains command related classes
+                - `PlatformXxxCommandService`(class:1): CommandService
+                - `PlatformXxxCommand`(class:N): Command object classes
+            - `query`(folder:1): Contains query related classes
+                - `PlatformXxxQueryService`(class:N): QueryServices
+                - `PlatoformXxxQuery`(class:N): Query request classes
+                - `QPlatformXxx`(class:N): Query response classes
+            - `PlatformXxxController`(class:1): Spring MVC controller
+        - `device`(folder:1): Contains all API related classes under Device API plane
+    - `domain`(folder:1): Contains objects specific to a certain AggregateRoot, such as domain objects,
+      repositories, factories and domain services.
+        - `Xxx`(class:N): Domain objects such as AggregateRoots, entities and ValueObjects, they hold business
+          logic.
         - `XxxRepository`(class:1): Repository for the AggregateRoot
         - `XxxFactory`(class:1): Factory for creating the AggregateRoot
-        - `XxxDomainService`(class:N): DomainService for holding business logic that is not suitable for residing in
-          domain objects, but still belongs to the domain layer.
         - `event`(folder:1): Contains domain objects
-        - `task`(folder:1): Contains various tasks.
-            - `XxxTask`: A single task
+        - `runner`(folder:1): Contains various background runners related to the AggregateRoot.
+            - `XxxRunner`: A single runner
+        - `service`(folder:1): Contains various services related to the AggregateRoot.
+            - `XxxDomainService`/`XxxService`: DomainService for holding business logic that is not suitable for
+              residing in
+              domain objects, but still belongs to the domain layer.
     - `eventhandler`(folder:1): Contains all the event handler classes
-        - `XxxEventHandler`(class:N): Event handler
+        - `XxxEventHandler`(class:N): Event handlers
     - `infrastructure`(folder:1): Contains infrastructure classes
-    - `scheduling`(folder:1): Contains background scheduled runners that are related to the AggregateRoot
-        - `XxxScheduler`(class:N): Scheduling configuration for the scheduled runners
-        - `XxxRunner`(class:N): A single background runner
-    - `query`(folder:1): Contains query related classes
-        - `XxxQueryService`(class:N): QueryServices
-        - `XxxQuery`(class:N): Query request classes
-        - `QXxx`(class:N): Query response classes
 
 More detailed explanation:
 
@@ -65,7 +84,8 @@ More detailed explanation:
         - `XxxCommandService`(class:1): The
           facade [ApplicationService](https://ddd-practitioners.com/home/glossary/application-service/)
           class for commands, should end with "CommandService". Every public method in CommandService represents a
-          single use case. CommandServices should NOT contain business logic, instead they orchestrate other components to
+          single use case. CommandServices should NOT contain business logic, instead they orchestrate other components
+          to
           fulfil use cases.  
           Example: [EquipmentCommandService](../src/main/java/com/company/andy/feature/equipment/command/EquipmentCommandService.java).
         - `XxxCommand`(class:N): Represent a single command, it contains the data that you want to send to the
@@ -108,7 +128,8 @@ More detailed explanation:
     - `scheduling`(folder:1):Contains background scheduled runners that are related to the AggregateRoot.
         - `XxxScheduler`(class:N): Scheduling configuration, should end with "Scheduler".
           Example: [EquipmentScheduler](../src/main/java/com/company/andy/feature/equipment/schedule/EquipmentScheduler.java).
-        - `XxxRunner`(class:N): Represents a background scheduled runner, should end with "Runner". A scheduled runner might run multiple tasks.
+        - `XxxRunner`(class:N): Represents a background scheduled runner, should end with "Runner". A scheduled runner
+          might run multiple tasks.
           Example:
           [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsRunner.java).
     - `query`(folder:1): For querying data, "query" represents the "Q"
