@@ -17,7 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.parallel.ExecutionMode.SAME_THREAD;
 
-// todo: 重新实现DomainEventPublisher后，重新写测试
 @Execution(SAME_THREAD)
 class DomainEventPublisherIntegrationTest extends IntegrationTest {
 

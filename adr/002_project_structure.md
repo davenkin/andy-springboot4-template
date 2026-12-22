@@ -71,8 +71,8 @@ More detailed explanation:
         - `XxxCommand`(class:N): Represent a single command, it contains the data that you want to send to the
           application, should end with "Command".
           Example: [CreateEquipmentCommand](../src/main/java/com/company/andy/feature/equipment/command/CreateEquipmentCommand.java).
-    - `controller`(folder:1): For HTTP controllers
-        - `XxxController`(class:1): The controller class should end with "Controller". Controllers should be very thin,
+    - `controller`(folder:1): For HTTP Controllers
+        - `XxxController`(class:1): The Controller class should end with "Controller". Controllers should be very thin,
           they call CommandServices or QueryServices upon receiving request.
           Example: [EquipmentController](../src/main/java/com/company/andy/feature/equipment/controller/EquipmentController.java).
     - `domain`(folder:1): Contains all the domain models.

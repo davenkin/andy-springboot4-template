@@ -18,7 +18,7 @@ We choose to follow a standard way to implement various **request process flows*
 There are mainly 3 ways to interact with the software:
 
 - Send HTTP request to the application
-- Scheduled jobs triggered by timers
+- Schedulers
 - Consuming events from Kafka
 
 For HTTP requests, they can be further split into multiple sub-categories.

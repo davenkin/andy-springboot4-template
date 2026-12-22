@@ -14,7 +14,7 @@ the source code.
 There are various annotations from springdoc to guide the generation of API docs, here lists the four most common ones which
 suffices your majority needs:
 
-- `@Tag`: Used on controller's class level to describe the controller
+- `@Tag`: Used on Controller's class level to describe the Controller
 
 ```java
 @Tag(name = "EquipmentController", description = "Equipment management APIs")
@@ -24,7 +24,7 @@ public class EquipmentController {
 }
 ```
 
-- `@Operation`: Used on the controller's method level to describe a single method
+- `@Operation`: Used on the Controller's method level to describe a single method
 
 ```java
 @Operation(summary = "Update an equipment's name")
@@ -50,7 +50,7 @@ public record UpdateEquipmentNameCommand(
 }
 ```
 
-- `@Parameter`: Used on controller method's parameter to describe the parameter, if the parameter name is already
+- `@Parameter`: Used on Controller method's parameter to describe the parameter, if the parameter name is already
   self-descriptive, then no need to use `@Parameter`
 
 ```java

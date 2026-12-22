@@ -9,7 +9,7 @@ import java.util.List;
 
 @Configuration(proxyBeanMethods = false)
 public class CorsConfiguration {
-    // todo: Change this for real project as it's not secure
+    // Change this for real project as it's not secure
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         org.springframework.web.cors.CorsConfiguration configuration = new org.springframework.web.cors.CorsConfiguration();

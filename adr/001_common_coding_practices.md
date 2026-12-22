@@ -26,7 +26,7 @@
 | Query response in Platform API plane                   | `QPlatformXxx`              | `QPlatformSystemSettings`                 |
 | Paged query response in Org API plane                  | `QPagedXxx`                 | `QPagedEquipment`                         |
 | Paged query response in Platform API plane             | `QPlatformPagedXxx`         | `QPlatformPagedDemoReservation`           |
-| Rest controller                                        | `XxxController`             | `EquipmentController`                     |
+| Rest Controller                                        | `XxxController`             | `EquipmentController`                     |
 | Controller in Platform API plane                       | `PlatformXxxController`     | `PlatformDemoReservationController`       |
 | Unit test                                              | `XxxTest`                   | `EquipmentTest`                           |
 | Integration test                                       | `XxxIntegrationTest`        | `EventConsumerIntegrationTest`            |
@@ -152,7 +152,7 @@ public class PageEquipmentsQuery extends PageQuery {
 }
 ```
 
-The controller receives a query object using POST method:
+The Controller receives a query object using POST method:
 
 ```java
 @Operation(summary = "Query equipments with pagination")
@@ -423,3 +423,14 @@ var result = lockingTaskExecutor.executeWithLock(() -> doPublishStagedDomainEven
   configuration items that rarely change.
 - Internationalization (i18n) should be done using [I18n](../src/main/java/com/company/andy/common/i18n/I18n.java) with
   messages configured in [messages_XX.properties](../src/main/resources/i18n/messages.properties).
+- In methods where Actor is passed as a parameter, always put the Actor as the last parameter. Example:
+```java
+    @PostMapping
+    @ResponseStatus(CREATED)
+    @Operation(summary = "Create an equipment")
+    public ResponseId createEquipment(@RequestBody @Valid CreateEquipmentCommand command,
+                                      @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+        return new ResponseId(this.equipmentCommandService.createEquipment(command, orgActor));
+    }
+```
+- For calling external systems using `RestClient`, always wrap `RestClient` inside `Proxy` classes and make sure nowhere except `Proxy` classes directly call `RestClient`. Reason: This helps make the API interactions with external systems in a central place and makes it easier to mock in unit tests and integration tests.

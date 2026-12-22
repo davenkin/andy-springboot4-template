@@ -194,7 +194,7 @@ public class EquipmentRepository extends AbstractMongoRepository<Equipment> {
 - Controller should follow REST principles on naming URLs and choosing HTTP methods
 
 Example
-controller [EquipmentController](../src/main/java/com/company/andy/feature/equipment/api/org/EquipmentController.java):
+Controller [EquipmentController](../src/main/java/com/company/andy/feature/equipment/api/org/EquipmentController.java):
 
 ```java
 @Tag(name = "EquipmentController", description = "Equipment management APIs")
@@ -461,7 +461,7 @@ public class MaintenanceRecordFactory {
 
 - A background runner(or simply called `Runner`) represents a background operation that works on single or multiple AggregateRoots, and it usually runs in the background without user interaction
 - Background runners are like DomainServices, but for convenience it can access database directly using `MongoTemplate`
-- Background runners are usually called by event handlers, schedulers etc.
+- Background runners are usually called by EventHandlers, Schedulers etc.
 
 Example
 background runner [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/domain/runner/RemoveOldMaintenanceRecordsRunner.java):

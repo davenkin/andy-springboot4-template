@@ -27,7 +27,7 @@ We've created a framework where actor context is handled centrally, business cod
 
 - Domain layer should not reference Actors, unless your business logic strongly depends on the actor context.
 
-- For HTTP requests, the actor is populated by Spring Security's filters, such as [JwtToOrgActorAuthenticationTokenFilter](../src/main/java/com/company/andy/common/security/JwtToOrgActorAuthenticationTokenFilter.java). In controllers, you can declare your controller method with `@AuthenticationPrincipal` to get the actor object:
+- For HTTP requests, the actor is populated by Spring Security's filters, such as [JwtToOrgActorAuthenticationTokenFilter](../src/main/java/com/company/andy/common/security/JwtToOrgActorAuthenticationTokenFilter.java). In Controllers, you can declare your Controller method with `@AuthenticationPrincipal` to get the actor object:
 
 ```java
 @PostMapping

@@ -1,30 +1,3 @@
-todo:
-
-- 阐明actor子类的分类并不是什么科学方法，而是基于业务需求的经验终结，比如OrgActor。
-- 添加文档：对缓存的测试应该加入到集成测试中
-- 添加文档：RestClient应该如何进行集成测试，RestClient不能直接mock，而是应该mock proxyservice类
-- 文档说明，ContextPropagatingTaskDecorator需要和    public TaskExecutorConfiguration() {
-  ContextRegistry.getInstance().registerThreadLocalAccessor(new Slf4jThreadLocalAccessor());
-  }一起工作，然后SecurityContextHolderThreadLocalAccessor自动被添加，因此在开启线程时MDC和SecurityContextHolder都会被传递到新线程中
-- 文档说明ContextPropagatingTaskDecorator会处理以下：
-  - MDC
-  - SecurityContextHolder
-  - Observation
-- 文档说明，threadlocal的actor仅仅用于domainevent的raisedBy，聚合根对象的creator的统一填入，业务代码不应该直接从threadlocal中获取actor。对于API请求而言，如果需要actor，可以从controller中获取actor，并传入application service。
-- 文档说明，scheduler和event handler会将actor置入到threadlocal中
-- [x] 需要有一次测试，验证taskexecutor可以透传security context
-- [ ] 文档说明platform actor和org actor要执行的业务具有本质区别
-- [ ] 文档说明，对于有actor作为参数的方法，actor需要作为最后一个参数传入
-- [ ] 文档说明：目录结构有变
-- [ ] 文档说明，有几种servie，commandservice，queryservice，applicationservice，domainservice，未加特殊说明的service，都是domainservice
-- [ ] 检查scheduledjob，schduling的引用，改正之
-- [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。
-- [ ] 文档domain/service
-- [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。runner通常会直接完成对数据库的写入，而domain service更多是更新聚合根的状态，写数据库的操作通常通过command service完成。
-- 002_project_structure.md使用mac上的，但是需要更涨超链接指向
-- image目录下，Task变Runner
-- application service -> ApplicationServices
-
 ## Introduction
 
 This is a template Spring Boot 4 project with the following features:
@@ -35,7 +8,7 @@ This is a template Spring Boot 4 project with the following features:
 - API documentation using [springdoc-openapi](https://springdoc.org/)
 - Data migration using [Mongock](https://mongock.io/)
 - Architecture validation using [ArchUnit](https://www.archunit.org/)
-- Distributed lock for scheduled jobs using [Shedlock](https://github.com/lukas-krecan/ShedLock)
+- Distributed lock using [Shedlock](https://github.com/lukas-krecan/ShedLock)
 - Standardized [folder structure](adr/002_project_structure.md) with business first approach
 - Standardized pagination implementation with [PageQuery](src/main/java/com/company/andy/common/utils/PageQuery.java)
   and [PagedResponse](src/main/java/com/company/andy/common/utils/PagedResponse.java)
