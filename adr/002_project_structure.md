@@ -63,7 +63,7 @@ More detailed explanation:
     - `command`(folder:1): For sending commands to the application, "command" represents the "C"
       in [CQRS](https://microservices.io/patterns/data/cqrs.html).
         - `XxxCommandService`(class:1): The
-          facade [application service](https://ddd-practitioners.com/home/glossary/application-service/)
+          facade [ApplicationService](https://ddd-practitioners.com/home/glossary/application-service/)
           class for commands, should end with "CommandService". Every public method in CommandService represents a
           single use case. CommandServices should NOT contain business logic, instead they orchestrate other components to
           fulfil use cases.  
@@ -115,7 +115,7 @@ More detailed explanation:
       in [CQRS](https://microservices.io/patterns/data/cqrs.html). Queries can bypass the domain model and hit database
       directly using what ever means that suit you.
         - `XxxQueryService`(class:N): The
-          facade [application service](https://ddd-practitioners.com/home/glossary/application-service/) class for
+          facade [ApplicationService](https://ddd-practitioners.com/home/glossary/application-service/) class for
           queries, should end with "QueryService". Compared with a single CommandService in `command` package, you may
           have multiple QueryServices under the `query` package. QueryServices usually hold query logic directly without
           calling other classes.

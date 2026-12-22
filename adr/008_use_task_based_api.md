@@ -27,7 +27,7 @@ We choose **Task based API** over **CRUD based API**, as **Task based API** prov
 "Create" and "Update" are the most common scenarios where Task base API is used.
 
 Example
-in [EquipmentController](../src/main/java/com/company/andy/feature/equipment/controller/EquipmentController.java):
+in [EquipmentController](../src/main/java/com/company/andy/feature/equipment/api/org/EquipmentController.java):
 
 For updating equipment name and holder name, instead of creating just one endpoint to cover both, two separate endpoints
 are created, namely `updateEquipmentName()` and
@@ -35,25 +35,25 @@ are created, namely `updateEquipmentName()` and
 
 ```java
 
-    @Operation(summary = "Update an equipment's name")
-    @PutMapping("/{id}/name")
-    public void updateEquipmentName(
-            @PathVariable("id") @NotBlank
-            @Parameter(description = "Id of the equipment")
-            String equipmentId,
-            @RequestBody @Valid UpdateEquipmentNameCommand command,
-            @AuthenticationPrincipal @NotNull Actor actor) {
-        this.equipmentCommandService.updateEquipmentName(equipmentId, command, actor.requireOrgId());
-    }
+@Operation(summary = "Update an equipment's name")
+@PutMapping("/{id}/name")
+public void updateEquipmentName(
+    @PathVariable("id") @NotBlank
+    @Parameter(description = "Id of the equipment")
+    String equipmentId,
+    @RequestBody @Valid UpdateEquipmentNameCommand command,
+    @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+  this.equipmentCommandService.updateEquipmentName(equipmentId, command, orgActor);
+}
 
-    @Operation(summary = "Update an equipment's holder")
-    @PutMapping("/{id}/holder")
-    public void updateEquipmentHolder(
-            @PathVariable("id") @NotBlank String equipmentId,
-            @RequestBody @Valid UpdateEquipmentHolderCommand command,
-            @AuthenticationPrincipal @NotNull Actor actor) {
-        this.equipmentCommandService.updateEquipmentHolder(equipmentId, command, actor.requireOrgId());
-    }
+@Operation(summary = "Update an equipment's holder")
+@PutMapping("/{id}/holder")
+public void updateEquipmentHolder(
+    @PathVariable("id") @NotBlank String equipmentId,
+    @RequestBody @Valid UpdateEquipmentHolderCommand command,
+    @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+  this.equipmentCommandService.updateEquipmentHolder(equipmentId, command, orgActor);
+}
 ```
 
 ## More read

@@ -23,7 +23,6 @@ For the same type of objects, we follow the same implementation patterns.
 - [DomainEvent](#domainevent)
 - [EventHandler](#eventhandler)
 - [Factory](#factory)
-- [Task](#task)
 - [Background Runner](#background-runner)
 - [QueryService](#queryservice)
 - [Query](#query)
@@ -190,12 +189,12 @@ public class EquipmentRepository extends AbstractMongoRepository<Equipment> {
   data
 - Controller classes should be annotated with `@Validated` to enable request validation
 - Request objects in method parameters should be annotated with `@Valid` to enable request validation
-- Controller ensures an [Actor](../src/main/java/com/company/andy/common/model/actor/Actor.java) is injected using
+- Controllers are specific to certain API planes and ensure an [Actor](../src/main/java/com/company/andy/common/model/actor/Actor.java) is injected using
   `@AuthenticationPrincipal`
 - Controller should follow REST principles on naming URLs and choosing HTTP methods
 
 Example
-controller [EquipmentController](../src/main/java/com/company/andy/feature/equipment/controller/EquipmentController.java):
+controller [EquipmentController](../src/main/java/com/company/andy/feature/equipment/api/org/EquipmentController.java):
 
 ```java
 @Tag(name = "EquipmentController", description = "Equipment management APIs")
@@ -207,13 +206,13 @@ public class EquipmentController {
     private final EquipmentCommandService equipmentCommandService;
     private final EquipmentQueryService equipmentQueryService;
 
-    @PostMapping
-    @ResponseStatus(CREATED)
-    @Operation(summary = "Create an equipment")
-    public ResponseId createEquipment(@RequestBody @Valid CreateEquipmentCommand command,
-                                      @AuthenticationPrincipal @NotNull Actor actor) {
-        return new ResponseId(this.equipmentCommandService.createEquipment(command, actor.requireOrgId()));
-    }
+  @PostMapping
+  @ResponseStatus(CREATED)
+  @Operation(summary = "Create an equipment")
+  public ResponseId createEquipment(@RequestBody @Valid CreateEquipmentCommand command,
+      @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+    return new ResponseId(this.equipmentCommandService.createEquipment(command, orgActor));
+  }
 }
 ```
 
@@ -222,13 +221,13 @@ public class EquipmentController {
 - CommandServices serves as the facade for the domain model
 - Every public method in CommandServices should represent a use case, and should be annotated with `@Transactional` if
   it writes to database
-- Methods in CommandServices usually accept a [Command](#command) object as parameter
+- CommandServices are specific to certain API planes and accept a [Command](#command) object and an concrete `Actor` as parameters
 - CommandServices should not contain business logic but only orchestrate the work of domain model, repositories and
   other components, the business logic should be in AggregateRoots or DomainServices
 - CommandService returns the AggregateRoot's ID for creating objects, and return `void` for updating or deleting objects
 
 Example command
-service [EquipmentCommandService](../src/main/java/com/company/andy/feature/equipment/command/EquipmentCommandService.java):
+service [EquipmentCommandService](../src/main/java/com/company/andy/feature/equipment/api/org/command/EquipmentCommandService.java):
 
 ```java
 @Slf4j
@@ -239,13 +238,13 @@ public class EquipmentCommandService {
     private final EquipmentFactory equipmentFactory;
     private final EquipmentDomainService equipmentDomainService;
 
-    @Transactional
-    public String createEquipment(CreateEquipmentCommand command, String orgId) {
-        Equipment equipment = equipmentFactory.create(command.name(), orgId);
-        equipmentRepository.save(equipment);
-        log.info("Created Equipment[{}].", equipment.getId());
-        return equipment.getId();
-    }
+  @Transactional
+  public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor) {
+    Equipment equipment = equipmentFactory.create(command.name(), orgActor.getOrgId());
+    equipmentRepository.save(equipment);
+    log.info("Created Equipment[{}].", equipment.getId());
+    return equipment.getId();
+  }
 }
 ```
 
@@ -258,9 +257,10 @@ public class EquipmentCommandService {
 - Command objects can be annotated with `@Builder` for testing purpose
 - As `Record` is used, command objects should not be annotated with lombok's `Getter`, `@Setter`,  `@Data`, `@Value` or
   `@AllArgsConstructor`
+- Command objects are specific to certain API planes
 
 Example command
-object [CreateMaintenanceRecordCommand](../src/main/java/com/company/andy/feature/maintenance/command/CreateMaintenanceRecordCommand.java):
+object [CreateMaintenanceRecordCommand](../src/main/java/com/company/andy/feature/maintenance/api/org/command/CreateMaintenanceRecordCommand.java):
 
 ```java
 @Builder
@@ -281,7 +281,7 @@ public record CreateMaintenanceRecordCommand(
   are our last resort if the business logic is not suitable to be put inside AggregateRoots.
 
 Example domain
-service [EquipmentDomainService](../src/main/java/com/company/andy/feature/equipment/domain/EquipmentDomainService.java):
+service [EquipmentDomainService](../src/main/java/com/company/andy/feature/equipment/domain/service/EquipmentDomainService.java):
 
 ```java
 @Component
@@ -457,93 +457,61 @@ public class MaintenanceRecordFactory {
 }
 ```
 
-### Task
-
-- Tasks represents a standalone operation that usually operate on multiple database rows(documents)
-- Tasks are like DomainServices, but for convenience it can access database directly using `MongoTemplate`
-- Tasks are usually called by event handlers
-- Tasks should be put under the package where the task operates on, but not where the task is called, for example,
-  `SyncEquipmentNameToMaintenanceRecordsTask` should be put under `maintenance.domain.task` package instead of
-  `equipment.domain.task` package, even though the task is called by an EventHandler in `equipment.eventhandler`
-  package.
-
-Example
-task [SyncEquipmentNameToMaintenanceRecordsTask](../src/main/java/com/company/andy/feature/maintenance/domain/task/SyncEquipmentNameToMaintenanceRecordsTask.java):
-
-```java
-@Slf4j
-@Component
-@RequiredArgsConstructor
-public class SyncEquipmentNameToMaintenanceRecordsTask {
-    private final MongoTemplate mongoTemplate;
-    private final EquipmentRepository equipmentRepository;
-
-    public void run(String equipmentId) {
-        equipmentRepository.byIdOptional(equipmentId).ifPresent(equipment -> {
-            Query query = new Query(where(MaintenanceRecord.Fields.equipmentId).is(equipmentId));
-            Update update = new Update().set(MaintenanceRecord.Fields.equipmentName, equipment.getName());
-            mongoTemplate.updateMulti(query, update, MaintenanceRecord.class);
-            log.info("Synced equipment[{}] name to all maintenance records.", equipment.getId());
-        });
-    }
-}
-```
-
 ### Background Runner
 
-- A background runner represents a background operation triggered by a timer
-- Background runners are quite similar to tasks, the difference is that a background runner is relatively heavyweight and
-  addresses a systematic problem, yet a task handle a single specific problem
-- Background runners are often triggered by schedulers.
+- A background runner(or simply called `Runner`) represents a background operation that works on single or multiple AggregateRoots, and it usually runs in the background without user interaction
+- Background runners are like DomainServices, but for convenience it can access database directly using `MongoTemplate`
+- Background runners are usually called by event handlers, schedulers etc.
 
 Example
-background runner [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsRunner.java):
+background runner [RemoveOldMaintenanceRecordsRunner](../src/main/java/com/company/andy/feature/maintenance/domain/runner/RemoveOldMaintenanceRecordsRunner.java):
 
 ```java
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class RemoveOldMaintenanceRecordsJob {
-    private static final int KEEP_DAYS = 180;
-    private final MongoTemplate mongoTemplate;
+public class RemoveOldMaintenanceRecordsRunner {
+  private static final int KEEP_DAYS = 180;
+  private final MongoTemplate mongoTemplate;
 
-    public void run() {
-        log.info("Start removing maintenance records that are more than {} days old.", KEEP_DAYS);
-        Query query = Query.query(where(AggregateRoot.Fields.createdAt).lt(Instant.now().minus(KEEP_DAYS, DAYS)));
-        DeleteResult result = mongoTemplate.remove(query, MaintenanceRecord.class);
-        log.info("Removed {} maintenance records that are more than {} days old.", KEEP_DAYS, result.getDeletedCount());
-    }
+  public void run() {
+    log.info("Start removing maintenance records that are more than {} days old.", KEEP_DAYS);
+    Query query = Query.query(where(AggregateRoot.Fields.createdAt).lt(Instant.now().minus(KEEP_DAYS, DAYS)));
+    DeleteResult result = mongoTemplate.remove(query, MaintenanceRecord.class);
+    log.info("Removed {} maintenance records that are more than {} days old.", KEEP_DAYS, result.getDeletedCount());
+  }
 }
 ```
 
 ### QueryService
 
-- QueryServices and CommandServices both belong to application services
+- QueryServices and CommandServices both belong to ApplicationServices
 - QueryServices' only purpose is for querying data
 - QueryServices exist to stand apart from CommandServices, making the QueryService a separate concern
 - QueryServices follow CQRS principle in that it can access database directly, bypassing the domain model
 - QueryServices can have its own data model just for querying data, for
-  example [QPagedEquipment](../src/main/java/com/company/andy/feature/equipment/query/QPagedEquipment.java) represents
+  example [QPagedEquipment](../src/main/java/com/company/andy/feature/equipment/api/org/query/QPagedEquipment.java) represents
   an equipment item in the list
+- QueryServices are specific to certain API planes and accept an concrete `Actor` as parameter
 
 Example query
-service [EquipmentQueryService](../src/main/java/com/company/andy/feature/equipment/query/EquipmentQueryService.java):
+service [EquipmentQueryService](../src/main/java/com/company/andy/feature/equipment/api/org/query/EquipmentQueryService.java):
 
 ```java
 @Component
 @RequiredArgsConstructor
 public class EquipmentQueryService {
-    private final MongoTemplate mongoTemplate;
-    private final EquipmentRepository equipmentRepository;
+  private final MongoTemplate mongoTemplate;
+  private final EquipmentRepository equipmentRepository;
 
-    public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, String orgId) {
-        Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgId);
+  public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, OrgActor orgActor) {
+    Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgActor.getOrgId());
+    
+    // code omitted
 
-        // code omitted
-        
-        List<QPagedEquipment> equipments = mongoTemplate.find(query.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
-        return new PagedResponse<>(equipments, pageable, count);
-    }
+    List<QPagedEquipment> equipments = mongoTemplate.find(query.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
+    return new PagedResponse<>(equipments, pageable, count);
+  }
 }
 ```
 
@@ -563,9 +531,10 @@ public class EquipmentQueryService {
       `PRIVATE` as it's not supposed to be called manually
 - Query objects should not be annotated with lombok's `@Setter`, `@Builder`, `@Data`, `@Value` or
   `@AllArgsConstructor`
+- Query objects are specific to certain API planes
 
 - Example query
-  object [PageEquipmentsQuery](../src/main/java/com/company/andy/feature/equipment/query/PageEquipmentsQuery.java):
+  object [PageEquipmentsQuery](../src/main/java/com/company/andy/feature/equipment/api/org/query/PageEquipmentsQuery.java):
 
 ```java
 @Getter
@@ -590,7 +559,7 @@ public class PageEquipmentsQuery extends PageQuery {
   `@AllArgsConstructor`
 
 Example API response
-object [QDetailedEquipment](../src/main/java/com/company/andy/feature/equipment/query/QDetailedEquipment.java):
+object [QDetailedEquipment](../src/main/java/com/company/andy/feature/equipment/api/org/query/QDetailedEquipment.java):
 
 ```java
 @Builder

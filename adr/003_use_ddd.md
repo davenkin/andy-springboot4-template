@@ -57,7 +57,7 @@ public class Equipment extends AggregateRoot {
   of the time you should put business logic code inside your AggregateRoots.
 
 Example
-DomainService [EquipmentDomainService](../src/main/java/com/company/andy/feature/equipment/domain/EquipmentDomainService.java):
+DomainService [EquipmentDomainService](../src/main/java/com/company/andy/feature/equipment/domain/service/EquipmentDomainService.java):
 
 ```java
 @Component
@@ -85,7 +85,7 @@ public class EquipmentDomainService {
   CommandService deals with the write side and QueryService handles the read side.
 
 Example
-CommandService: [EquipmentCommandService](../src/main/java/com/company/andy/feature/equipment/command/EquipmentCommandService.java):
+CommandService: [EquipmentCommandService](../src/main/java/com/company/andy/feature/equipment/api/org/command/EquipmentCommandService.java):
 
 ```java
 @Slf4j
@@ -97,8 +97,8 @@ public class EquipmentCommandService {
     private final EquipmentDomainService equipmentDomainService;
 
     @Transactional
-    public String createEquipment(CreateEquipmentCommand command, String orgId) {
-        Equipment equipment = equipmentFactory.create(command.name(), orgId);
+    public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor) {
+        Equipment equipment = equipmentFactory.create(command.name(), orgActor.getOrgId());
         equipmentRepository.save(equipment);
         log.info("Created Equipment[{}].", equipment.getId());
         return equipment.getId();
@@ -107,7 +107,7 @@ public class EquipmentCommandService {
 ```
 
 Example
-QueryService [EquipmentQueryService](../src/main/java/com/company/andy/feature/equipment/query/EquipmentQueryService.java):
+QueryService [EquipmentQueryService](../src/main/java/com/company/andy/feature/equipment/api/org/query/EquipmentQueryService.java):
 
 ```java
 @Component
@@ -116,8 +116,8 @@ public class EquipmentQueryService {
     private final MongoTemplate mongoTemplate;
     private final EquipmentRepository equipmentRepository;
 
-    public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, String orgId) {
-        Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgId);
+  public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, OrgActor orgActor) {
+        Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgActor.getOrgId());
 
         // code omitted
     }

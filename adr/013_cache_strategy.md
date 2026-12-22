@@ -55,7 +55,7 @@ public record CachedOrgEquipmentSummaries(List<EquipmentSummary> summaries) {
 3. Make sure the cached objects can be serialized/deserialized by Jackson
 
 4. Register the cache class
-   into [CacheConfiguration](../src/main/java/com/company/andy/common/configuration/CacheConfiguration.java) using
+   into [CacheConfiguration](../src/main/java/com/company/andy/common/cache/CacheConfiguration.java) using
    `withCacheConfiguration()`:
 
 ```java
@@ -103,4 +103,12 @@ public record CachedOrgEquipmentSummaries(List<EquipmentSummary> summaries) {
     public void save(SystemSettings systemSettings) {
         super.save(systemSettings);
     }
+```
+
+8. In integration tests, in order to validate cache, use
+   [Awaitility](https://github.com/awaitility/awaitility) to poll and assert as cache is asynchronous, for example:
+
+```java
+  await().atMost(ofMillis(2000))
+                .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
 ```

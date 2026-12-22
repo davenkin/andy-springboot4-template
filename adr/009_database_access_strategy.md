@@ -19,10 +19,7 @@ database should not be exposed everywhere in the code but via some abstraction l
     - **Repository**: for persisting and retrieving AggregateRoot,
       example: [EquipmentRepository.existsByName()](../src/main/java/com/company/andy/feature/equipment/domain/EquipmentRepository.java)
     - **QueryService**: for querying data from database directly in [CQRS](./004_use_lightweight_cqrs.md) pattern,
-      example: [EquipmentQueryService.pageEquipments()](../src/main/java/com/company/andy/feature/equipment/query/EquipmentQueryService.java)
-    - **Task**: for background tasks that need to access database,
-      example: [CountMaintenanceRecordsForEquipmentTask](../src/main/java/com/company/andy/feature/equipment/domain/task/CountMaintenanceRecordsForEquipmentTask.java)
-    - **ScheduledJob**: for scheduled jobs that need to access database,
-      example: [DomainEventHouseKeepingScheduledJob](../src/main/java/com/company/andy/common/event/DomainEventHouseKeepingScheduledJob.java),
-      prefer using `Repository` and `Task` instead.
+      example: [EquipmentQueryService.pageEquipments()](../src/main/java/com/company/andy/feature/equipment/api/org/query/EquipmentQueryService.java)
+    - **Runner**: for background runners that need to access database,
+      example: [CountMaintenanceRecordsForEquipmentRunner](../src/main/java/com/company/andy/feature/equipment/domain/runner/CountMaintenanceRecordsForEquipmentRunner.java)
 - All other places other than the above should not use `MongoTemplate` directly unless agreed by the team.

@@ -11,22 +11,22 @@ integration tests. More detail can be found [here](https://web.dev/articles/ta-s
 
 We choose to write both unit tests and integration tests.
 
-We write unit tests for:
+#### We write unit tests for:
 
 - AggregateRoots, e.g. [EquipmentTest](../src/test/java/com/company/andy/feature/equipment/domain/EquipmentTest.java)
 - Other domain models under `domain` package,
   e.g. [EquipmentDomainServiceTest](../src/test/java/com/company/andy/feature/equipment/domain/EquipmentDomainServiceTest.java)
 
-We write integration tests for:
+#### We write integration tests for:
 
 - Controller APIs,
   e.g. [EquipmentControllerTest](../src/test/java/com/company/andy/feature/equipment/controller/EquipmentControllerTest.java)
 - Event handlers, both internal DomainEvents and external events,
   e.g. [ExternalMaintenanceRecordCreatedEventHandlerTest](../src/test/java/com/company/andy/feature/maintenance/eventhandler/external/ExternalMaintenanceRecordCreatedEventHandlerTest.java)
-- Jobs,
-  e.g. [RemoveOldMaintenanceRecordsScheduledJobTest](../src/test/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsScheduledJobTest.java)
+- Runners,
+  e.g. [RemoveOldMaintenanceRecordsRunnerIntegrationTest](../src/test/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsRunnerIntegrationTest.java)
 
-No need to write tests for:
+#### No need to write tests for:
 
 - CommandService: already covered by controller integration tests
 - QueryService:  already covered by controller integration tests
@@ -42,7 +42,7 @@ No need to write tests for:
     - [Test Controllers](#test-controllers)
     - [Test internal DomainEvent handlers](#test-internal-domainevent-handlers)
     - [Test external event handlers](#test-external-event-handlers)
-    - [Test Jobs](#test-jobs)
+    - [Test Runners](#test-runners)
 - [FAQs](#faqs)
 
 All tests name should use underscore to separate words, and should be descriptive enough to indicate what the test is
@@ -63,15 +63,14 @@ types of tests for simplicity.
 
 ```java
 class EquipmentTest {
-    @Test
-    void should_create_equipment() {
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
-        Equipment equipment = new Equipment("name", orgActor.requireOrgId());
-        assertEquals("name", equipment.getName());
-        assertEquals(1, equipment.getEvents().size());
-        assertTrue(equipment.getEvents().stream()
-                .anyMatch(domainEvent -> domainEvent.getType() == EQUIPMENT_CREATED_EVENT));
-    }
+  @Test
+  void should_create_equipment() {
+    Equipment equipment = new Equipment("name", Organization.newOrganizationId());
+    assertEquals("name", equipment.getName());
+    assertEquals(1, equipment.getEvents().size());
+    assertTrue(equipment.getEvents().stream()
+        .anyMatch(domainEvent -> domainEvent.getType() == EQUIPMENT_CREATED_EVENT));
+  }
 }
 ```
 
@@ -82,22 +81,21 @@ class EquipmentTest {
 @ExtendWith(MockitoExtension.class)
 class EquipmentDomainServiceTest {
 
-    @Mock // @Mock means it's a mocked object
-    private EquipmentRepository equipmentRepository;
+  @Mock // @Mock means it's a mocked object
+  private EquipmentRepository equipmentRepository;
 
-    @InjectMocks // @InjectMocks means automatically inject other @Mock objects into this object
-    private EquipmentDomainService equipmentDomainService;
+  @InjectMocks // @InjectMocks means automatically inject other @Mock objects into this object
+  private EquipmentDomainService equipmentDomainService;
 
-    @Test
-    void should_update_name() {
-        Mockito.when(equipmentRepository.existsByName(Mockito.anyString(), Mockito.anyString())).thenReturn(false);
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
-        Equipment equipment = new Equipment("name", orgActor.requireOrgId());
+  @Test
+  void should_update_name() {
+    Mockito.when(equipmentRepository.existsByName(Mockito.anyString(), Mockito.anyString())).thenReturn(false);
+    Equipment equipment = new Equipment("name", Organization.newOrganizationId());
 
-        equipmentDomainService.updateEquipmentName(equipment, "newName", orgActor);
+    equipmentDomainService.updateEquipmentName(equipment, "newName");
 
-        assertEquals("newName", equipment.getName());
-    }
+    assertEquals("newName", equipment.getName());
+  }
 }
 ```
 
@@ -106,11 +104,10 @@ class EquipmentDomainServiceTest {
 - All integration tests should extend [IntegrationTest](../src/test/java/com/company/andy/IntegrationTest.java):
 
 ```java
-@Slf4j
-@ActiveProfiles("local-it-embedded")
-//@ActiveProfiles("local-it")
 @AutoConfigureRestTestClient
+@ExtendWith(TestIdExtension.class)
 @SpringBootTest(webEnvironment = RANDOM_PORT)
+@ActiveProfiles(resolver = TestingActiveProfilesResolver.class)
 public abstract class IntegrationTest {
 }
 ```
@@ -155,7 +152,7 @@ instead create your own stub classes.
 #### Testing profiles
 
 There are two profiles for integration
-test: [application-local-it-embedded.yaml](../src/test/resources/application-it--embedded.yaml)
+test: [application-local-it-embedded.yaml](../src/test/resources/application-local-it-embedded.yaml)
 and [application-local-it.yaml](../src/test/resources/application-local-it.yaml). Based on your requirements, you can
 choose to enable one of them, but not both. Normally you can just use `application-local-it-embedded.yaml` for
 development and
@@ -175,7 +172,7 @@ embedded MongoDB and Redis while the latter uses real ones from your local machi
 | Kafka publishing                | Disabled                             | Disabled                    |
 | Kafka consuming                 | Disabled                             | Disabled                    |
 | Local RustFS(AWS S3 compatible) | Disabled                             | Enabled                     |
-| Scheduled job                   | Disabled                             | Disabled                    |
+| Scheduler                   | Disabled                             | Disabled                    |
 | Rest client                     | Disabled                             | Disabled                    |
 | Keycloak Authentication         | Disabled                             | Disabled                    |
 
@@ -187,7 +184,7 @@ embedded MongoDB and Redis while the latter uses real ones from your local machi
     - MongoDB transactions enabled
     - Mongock disabled
     - Kafka disabled for both publishing and consuming events
-    - Job schedulers are disabled
+    - Schedulers are disabled
     - RestClients disabled
     - No local RustFS server running, access to AWS S3 is stubbed by `TestingObjectStorageService`
 - `application-local-it.yaml`: This profile uses local MongoDB/Redis/AWS S3 servers, it has the following
@@ -198,7 +195,7 @@ embedded MongoDB and Redis while the latter uses real ones from your local machi
     - MongoDB transactions enabled (same as `application-local-it-embedded.yaml`)
     - Mongock disabled (same as `application-local-it-embedded.yaml`)
     - Kafka disabled for both publishing and consuming events (same as `application-local-it-embedded.yaml`)
-    - Job schedulers are disabled (same as `application-local-it-embedded.yaml`)
+    - Schedulers are disabled (same as `application-local-it-embedded.yaml`)
     - RestClients disabled (same as `application-local-it-embedded.yaml`)
 
 For both profiles:
@@ -352,33 +349,33 @@ their own test files, as they are not triggered by our own controller APIs but b
     }
 ```
 
-#### Testing Jobs
+#### Testing Runners
 
 1. Prepare data using CommandService or Repository
-2. Run the job
+2. Run the runner
 3. Verify results
 
 ```java
-    @Test
-    void should_remove_old_maintenance_records() {
-        // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
-        String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor.requireOrgId());
-        CreateMaintenanceRecordCommand createMaintenanceRecordCommand = randomCreateMaintenanceRecordCommand(equipmentId);
-        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor.requireOrgId());
-        String oldMaintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor.requireOrgId());
+@Test
+void should_remove_old_maintenance_records() {
+  // Prepare
+  OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
+  String equipmentId = equipmentCommandService.createEquipment(randomCreateEquipmentCommand(), orgActor);
+  CreateMaintenanceRecordCommand createMaintenanceRecordCommand = randomCreateMaintenanceRecordCommand(equipmentId);
+  String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor);
+  String oldMaintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(createMaintenanceRecordCommand, orgActor);
 
-        Query query = Query.query(where(MONGO_ID).is(oldMaintenanceRecordId));
-        Update update = new Update().set(AggregateRoot.Fields.createdAt, Instant.now().minus(500, DAYS));
-        mongoTemplate.updateFirst(query, update, MaintenanceRecord.class);
+  Query query = Query.query(where(MONGO_ID).is(oldMaintenanceRecordId));
+  Update update = new Update().set(AggregateRoot.Fields.createdAt, Instant.now().minus(500, DAYS));
+  mongoTemplate.updateFirst(query, update, MaintenanceRecord.class);
 
-        // Execute
-        removeOldMaintenanceRecordsScheduledJob.run();
+  // Execute
+  removeOldMaintenanceRecordsRunner.run();
 
-        // Verify
-        assertFalse(maintenanceRecordRepository.exists(oldMaintenanceRecordId));
-        assertTrue(maintenanceRecordRepository.exists(maintenanceRecordId));
-    }
+  // Verify
+  assertFalse(maintenanceRecordRepository.exists(oldMaintenanceRecordId));
+  assertTrue(maintenanceRecordRepository.exists(maintenanceRecordId));
+}
 ```
 
 ### FAQs
@@ -408,7 +405,7 @@ public class EventConfiguration {
 
 #### How Redis server is set up in integration tests?
 
-- The `TestingEmbeddedRedisServer` is enabled for `it` profile(not `local-it` profile) and it starts an embedded Redis
+- The `TestingEmbeddedRedisServer` is enabled for `local-it-embedded` profile(not `local-it` profile) and it starts an embedded Redis
   server using
   `@PostConstruct`:
 
@@ -431,5 +428,5 @@ spring:
       - org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration # Disable OAuth2 Client for service account
 ```
 
-- [RestClientConfiguration](src/main/java/com/company/andy/common/configuration/RestClientConfiguration.java) is marked
+- [RestClientConfiguration](../src/main/java/com/company/andy/common/configuration/RestClientConfiguration.java) is marked
   with `@DisableForLocalIT`.

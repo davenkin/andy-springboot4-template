@@ -27,16 +27,16 @@ public class EquipmentController {
 - `@Operation`: Used on the controller's method level to describe a single method
 
 ```java
-    @Operation(summary = "Update an equipment's name")
-    @PutMapping("/{id}/name")
-    public void updateEquipmentName(
-            @PathVariable("id") @NotBlank
-            @Parameter(description = "Id of the equipment")
-            String equipmentId,
-            @RequestBody @Valid UpdateEquipmentNameCommand command,
-            @AuthenticationPrincipal @NotNull Actor actor) {
-        this.equipmentCommandService.updateEquipmentName(equipmentId, command, actor.requireOrgId());
-    }
+@Operation(summary = "Update an equipment's name")
+@PutMapping("/{id}/name")
+public void updateEquipmentName(
+        @PathVariable("id") @NotBlank
+        @Parameter(description = "Id of the equipment")
+        String equipmentId,
+        @RequestBody @Valid UpdateEquipmentNameCommand command,
+        @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+  this.equipmentCommandService.updateEquipmentName(equipmentId, command, orgActor);
+}
 ```
 
 - `@Schema`: Used on request/response's class level and field level to describe the class and field respectively, if the
@@ -54,16 +54,16 @@ public record UpdateEquipmentNameCommand(
   self-descriptive, then no need to use `@Parameter`
 
 ```java
-    @Operation(summary = "Update an equipment's name")
-    @PutMapping("/{id}/name")
-    public void updateEquipmentName(
-            @PathVariable("id") @NotBlank
-            @Parameter(description = "Id of the equipment")
-            String equipmentId,
-            @RequestBody @Valid UpdateEquipmentNameCommand command,
-            @AuthenticationPrincipal @NotNull Actor actor) {
-        this.equipmentCommandService.updateEquipmentName(equipmentId, command, actor.requireOrgId());
-    }
+@Operation(summary = "Update an equipment's name")
+@PutMapping("/{id}/name")
+public void updateEquipmentName(
+    @PathVariable("id") @NotBlank
+    @Parameter(description = "Id of the equipment")
+    String equipmentId,
+    @RequestBody @Valid UpdateEquipmentNameCommand command,
+    @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+  this.equipmentCommandService.updateEquipmentName(equipmentId, command, orgActor);
+}
 ```
 
 Configurations for Springdoc can be found

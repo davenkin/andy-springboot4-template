@@ -1,19 +1,5 @@
 todo:
-- every application service should accept actor as parameter as authorization checks rely on it
-- platform api plane and org api plane have different application service layer, but share the same domain layer
-- current existing actor per thread model still holds and should be kept
-- api plane contains controller, command, query, application service, this is because different api planes have different user cases
-- directory change:
-  - feature
-    - api
-        - org
-            - controller class
-            - command
-            - query
-        - platform
-            - controller class
-            - command
-            - query
+
 - 阐明actor子类的分类并不是什么科学方法，而是基于业务需求的经验终结，比如OrgActor。
 - 添加文档：对缓存的测试应该加入到集成测试中
 - 添加文档：RestClient应该如何进行集成测试，RestClient不能直接mock，而是应该mock proxyservice类
@@ -35,7 +21,9 @@ todo:
 - [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。
 - [ ] 文档domain/service
 - [ ] task变成runner，runner表示一个独立的共享后台任务，可大可小，从架构定义上看，Runner属于DomainService的范畴，因此在分包时我们将runner放在在domain包下，只是domain service更多地是和聚合根打交道，但是runner更多地执行一些独立的后台操作，其操作的对象可能是单个聚合根，可能是多个聚合根，也可能是直接操作数据库。比如，Scheduler便是通过调用Runner完成一些定时任务，event handler也可以通过调用一些共享的Runner完成一些独立的后台任务。runner通常会直接完成对数据库的写入，而domain service更多是更新聚合根的状态，写数据库的操作通常通过command service完成。
-
+- 002_project_structure.md使用mac上的，但是需要更涨超链接指向
+- image目录下，Task变Runner
+- application service -> ApplicationServices
 
 ## Introduction
 

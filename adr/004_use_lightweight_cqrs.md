@@ -44,13 +44,13 @@ firstly fetch domain models using `Repository` and then convert to query models.
   AggregateRoots, and the AggregateRoots contains the domain logic.
 
 ```java
-    @Transactional
-    public void updateEquipmentName(String equipmentId, UpdateEquipmentNameCommand command, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
-        equipmentDomainService.updateEquipmentName(equipment, command.name());
-        equipmentRepository.save(equipment);
-        log.info("Updated name for Equipment[{}].", equipment.getId());
-    }
+@Transactional
+public void updateEquipmentName(String equipmentId, UpdateEquipmentNameCommand command, OrgActor orgActor) {
+  Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
+  equipmentDomainService.updateEquipmentName(equipment, command.name());
+  equipmentRepository.save(equipment);
+  log.info("Updated name for Equipment[{}].", equipment.getId());
+}
 ```
 
 - Apart from CommandServices, we create standalone QueryServices to implement the query side. In
@@ -59,8 +59,8 @@ firstly fetch domain models using `Repository` and then convert to query models.
   don't use the domain object `Equipment`, instead a query model `QPagedEquipment` is used.
 
 ```java
-public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, String orgId) {
-  Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgId);
+public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, OrgActor orgActor) {
+  Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgActor.getOrgId());
 
   // more code omitted
 
@@ -75,6 +75,11 @@ public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, 
   side.
 
 ```java
+@Getter
+@FieldNameConstants // For accessing field names
+@TypeAlias(EQUIPMENT_COLLECTION) // Use an explict type alias
+@Document(EQUIPMENT_COLLECTION) // Explicitly set MongoDB collection name
+@NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator) // For Jackson and MongoDB deserialization
 public class Equipment extends AggregateRoot {
   private String name;
   private EquipmentStatus status;

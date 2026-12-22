@@ -29,7 +29,7 @@ Given above, we have the following process flows:
 - [HTTP request for updating AggregateRoot](#http-request-for-updating-aggregate-root)
 - [HTTP request for deleting AggregateRoot](#http-request-for-deleting-aggregate-root)
 - [HTTP request for querying AggregateRoot](#http-request-for-querying-aggregate-root)
-- [Scheduled jobs triggered by timers](#scheduled-jobs-triggered-by-timers)
+- [Scheduler](#scheduler)
 - [Consuming events from Kafka](#consuming-events-from-kafka)
 
 ### HTTP request for creating AggregateRoot
@@ -40,7 +40,7 @@ flow is:
 ```plantuml
 @startuml
 Actor -> Controller: createEquipment(command,actor)
-Controller -> CommandService: createEquipment(command,orgId)
+Controller -> CommandService: createEquipment(command,actor)
 CommandService -> Factory: create(command.name(), orgId)
 Factory -> AggregateRoot: new Equipment(name, orgId)
 AggregateRoot -> AggregateRoot: raiseEvent(new EquipmentCreatedEvent())
@@ -56,25 +56,25 @@ Controller --> Actor: equipment ID
 1. `EquipmentController` receives the request:
 
 ```java
-    @PostMapping
-    @ResponseStatus(CREATED)
-    @Operation(summary = "Create an equipment")
-    public ResponseId createEquipment(@RequestBody @Valid CreateEquipmentCommand command,
-                                      @AuthenticationPrincipal @NotNull Actor actor) {
-        return new ResponseId(this.equipmentCommandService.createEquipment(command, actor.requireOrgId()));
-    }
+@PostMapping
+@ResponseStatus(CREATED)
+@Operation(summary = "Create an equipment")
+public ResponseId createEquipment(@RequestBody @Valid CreateEquipmentCommand command,
+        @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+   return new ResponseId(this.equipmentCommandService.createEquipment(command, orgActor));
+}
 ```
 
 2. `EquipmentCommandService` orchestrates the creation process:
 
 ```java
-    @Transactional
-    public String createEquipment(CreateEquipmentCommand command, String orgId) {
-        Equipment equipment = equipmentFactory.create(command.name(), orgId);
-        equipmentRepository.save(equipment);
-        log.info("Created Equipment[{}].", equipment.getId());
-        return equipment.getId();
-    }
+@Transactional
+public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor) {
+   Equipment equipment = equipmentFactory.create(command.name(), orgActor.getOrgId());
+   equipmentRepository.save(equipment);
+   log.info("Created Equipment[{}].", equipment.getId());
+   return equipment.getId();
+}
 ```
 
 3. `EquipmentFactory` creates the `Equipment` object. Remember, for code consistency, always use factory to create
@@ -123,7 +123,7 @@ database. Take "updating `Equipment`'s holder" as an example.
 ```plantuml
 @startuml
 Actor -> Controller: updateEquipmentHolder(equipmentId, command, actor)
-Controller -> CommandService: updateEquipmentHolder(equipmentId, command, orgId)
+Controller -> CommandService: updateEquipmentHolder(equipmentId, command,actor)
 CommandService -> Repository: byId(id, orgId)
 Repository --> CommandService: fetched equipment
 CommandService -> AggregateRoot: equipment.updateHolder(command.name())
@@ -139,22 +139,22 @@ Controller --> Actor: success
 1. `EquipmentController` receives the request:
 
 ```java
-    @Operation(summary = "Update an equipment's holder")
-    @PutMapping("/{id}/holder")
-    public void updateEquipmentHolder(
-            @PathVariable("id") @NotBlank String equipmentId,
-            @RequestBody @Valid UpdateEquipmentHolderCommand command,
-            @AuthenticationPrincipal @NotNull Actor actor) {
-        this.equipmentCommandService.updateEquipmentHolder(equipmentId, command, actor.requireOrgId());
-    }
+@Operation(summary = "Update an equipment's holder")
+@PutMapping("/{id}/holder")
+public void updateEquipmentHolder(
+        @PathVariable("id") @NotBlank String equipmentId,
+        @RequestBody @Valid UpdateEquipmentHolderCommand command,
+        @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+   this.equipmentCommandService.updateEquipmentHolder(equipmentId, command, orgActor);
+}
 ```
 
 2. `EquipmentCommandService` orchestrates the update process:
 
 ```java
     @Transactional
-    public void updateEquipmentHolder(String equipmentId, UpdateEquipmentHolderCommand command, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
+    public void updateEquipmentHolder(String equipmentId, UpdateEquipmentHolderCommand command, OrgActor orgActor) {
+        Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
         equipment.updateHolder(command.name());
         equipmentRepository.save(equipment);
         log.info("Updated holder for Equipment[{}].", equipment.getId());
@@ -171,13 +171,13 @@ Equipment equipment = equipmentRepository.byId(id, orgId);
    `EquipmentHolderUpdatedEvent` if the holder is changed:
 
 ```java
-    @Transactional
-    public void updateEquipmentHolder(String equipmentId, UpdateEquipmentHolderCommand command, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
-        equipment.updateHolder(command.name());
-        equipmentRepository.save(equipment);
-        log.info("Updated holder for Equipment[{}].", equipment.getId());
-    }
+@Transactional
+public void updateEquipmentHolder(String equipmentId, UpdateEquipmentHolderCommand command, OrgActor orgActor) {
+   Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
+   equipment.updateHolder(command.name());
+   equipmentRepository.save(equipment);
+   log.info("Updated holder for Equipment[{}].", equipment.getId());
+}
 ```
 
 5. `EquipmentRepository` saves the updated `Equipment` back into database:
@@ -197,7 +197,7 @@ directly from `EquipmentCommandService`, DomainService `EquipmentDomainService.u
 ```plantuml
 @startuml
 Actor -> Controller: updateEquipmentName(equipmentId, command, actor)
-Controller -> CommandService: updateEquipmentName(equipmentId, command, orgId)
+Controller -> CommandService: updateEquipmentName(equipmentId, command, actor)
 CommandService -> Repository: byId(id, orgId)
 Repository --> CommandService: fetched equipment
 CommandService -> DomainService: updateEquipmentName(equipment, command.name())
@@ -214,14 +214,13 @@ Controller --> Actor: success
 ```
 
 ```java
-    @Transactional
-    public void updateEquipmentName(String equipmentId, UpdateEquipmentNameCommand command, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
-        equipmentDomainService.updateEquipmentName(equipment, command.name());
-        equipmentRepository.save(equipment);
-        log.info("Updated name for Equipment[{}].", equipment.getId());
-    }
-
+@Transactional
+public void updateEquipmentName(String equipmentId, UpdateEquipmentNameCommand command, OrgActor orgActor) {
+   Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
+   equipmentDomainService.updateEquipmentName(equipment, command.name());
+   equipmentRepository.save(equipment);
+   log.info("Updated name for Equipment[{}].", equipment.getId());
+}
 ```
 
 Inside `EquipmentDomainService.updateEquipmentName()`, it first checks whether the name is already taken, if not then
@@ -247,7 +246,7 @@ For deleting data, first load the AggregateRoot and then delete it. For example,
 ```plantuml
 @startuml
 Actor -> Controller: deleteEquipment(equipmentId, actor)
-Controller -> CommandService: deleteEquipment(equipmentId, orgId)
+Controller -> CommandService: deleteEquipment(equipmentId, actor)
 CommandService -> Repository: byId(equipmentId, orgId)
 Repository --> CommandService: fetched equipment
 CommandService -> AggregateRoot: equipment.onDelete()
@@ -263,24 +262,24 @@ Controller --> Actor: success
 1. `EquipmentController` receives the request:
 
 ```java
-    @Operation(summary = "Delete an equipment")
-    @DeleteMapping("/{id}")
-    public void deleteEquipment(@PathVariable("id") @NotBlank String equipmentId,
-                                @AuthenticationPrincipal @NotNull Actor actor) {
-        this.equipmentCommandService.deleteEquipment(equipmentId, actor.requireOrgId());
-    }
+@Operation(summary = "Delete an equipment")
+@DeleteMapping("/{id}")
+public void deleteEquipment(@PathVariable("id") @NotBlank String equipmentId,
+        @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+   this.equipmentCommandService.deleteEquipment(equipmentId, orgActor);
+}
 ```
 
 2. `EquipmentCommandService` orchestrates the deletion process:
 
 ```java
-    @Transactional
-    public void deleteEquipment(String equipmentId, String orgId) {
-        Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
-        equipment.onDelete();
-        equipmentRepository.delete(equipment);
-        log.info("Deleted Equipment[{}].", equipmentId);
-    }
+@Transactional
+public void deleteEquipment(String equipmentId, OrgActor orgActor) {
+   Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());
+   equipment.onDelete();
+   equipmentRepository.delete(equipment);
+   log.info("Deleted Equipment[{}].", equipmentId);
+}
 ```
 
 3. `EquipmentRepository` loads the `Equipment` by equipment ID and org ID:
@@ -317,7 +316,7 @@ directly. For example, when querying a list of `Equipment`s:
 ```plantuml
 @startuml
 Actor -> Controller: pageEquipments(query, actor)
-Controller -> QueryService: pageEquipments(query, orgId)
+Controller -> QueryService: pageEquipments(query, actor)
 QueryService -> MongoTemplate: find()
 MongoTemplate --> QueryService: fetched equipments
 QueryService --> Controller: fetched equipments
@@ -328,13 +327,13 @@ Controller --> Actor: fetched equipments
 1. The request hits `EquipmentController`, which further calls `EquipmentQueryService.pageEquipments()`:
 
 ```java
-    @Operation(summary = "Query equipments with pagination")
-    @PostMapping("/paged")
-    public PagedResponse<QPagedEquipment> pageEquipments(
-            @RequestBody @Valid PageEquipmentsQuery query,
-            @AuthenticationPrincipal @NotNull Actor actor) {
-        return this.equipmentQueryService.pageEquipments(query, actor.requireOrgId());
-    }
+@Operation(summary = "Query equipments with pagination")
+@PostMapping("/paged")
+public PagedResponse<QPagedEquipment> pageEquipments(
+        @RequestBody @Valid PageEquipmentsQuery query,
+        @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+   return this.equipmentQueryService.pageEquipments(query, orgActor);
+}
 ```
 
 `EquipmentQueryService` is at the same level with `EquipmentCommandService`, they both are under the category of
@@ -344,72 +343,67 @@ Controller --> Actor: fetched equipments
    query model `QPagedEquipment`:
 
 ```java
-    public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, String orgId) {
-        Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgId);
-        // code omited
-        List<QPagedEquipment> equipments = mongoTemplate.find(mongoQuery.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
-        return new PagedResponse<>(equipments, pageable, count);
-    }
+public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, OrgActor orgActor) {
+  Criteria criteria = where(AggregateRoot.Fields.orgId).is(orgActor.getOrgId());
+
+  // code omited
+  List<QPagedEquipment> equipments = mongoTemplate.find(mongoQuery.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
+  return new PagedResponse<>(equipments, pageable, count);
+}
 ```
 
-### Scheduled jobs triggered by timers
+### Scheduler
 
 ```plantuml
 @startuml
 Timer -> Scheduler: remindForEquipmentMaintenance()
-Scheduler -> Actor: createScheduledJobActor()
+Scheduler -> Actor: createSchedulerActor()
 Actor --> Scheduler: actor
 Scheduler -> CurrentActorService: runWithActor()
-CurrentActorService -> ScheduledJob: run()
-ScheduledJob --> CurrentActorService: success
+CurrentActorService -> Runner: run()
+Runner --> CurrentActorService: success
 CurrentActorService --> Scheduler:success
 Scheduler --> Timer: success
 @enduml
 ```
 
-1. First create a scheduler in the `scheduling` package:
+1. First create a scheduler in [ScheduleConfiguration](../src/main/java/com/company/andy/common/configuration/ScheduleConfiguration.java):
 
 ```java
-@Slf4j
-@DisableForLocalIT
-@RequiredArgsConstructor
-@Configuration(proxyBeanMethods = false)
-public class EquipmentJobScheduler {
-    private final MaintenanceReminderScheduledJob maintenanceReminderScheduledJob;
+@Scheduled(cron = "0 10 2 1 * ?")
+@SchedulerLock(name = "remindForEquipmentMaintenance")
+public void remindForEquipmentMaintenance() {
+  assertLocked();
+  runAs("remindForEquipmentMaintenance", remindForEquipmentMaintenanceRunner::run);
+}
 
-    @Scheduled(cron = "0 10 2 1 * ?")
-    @SchedulerLock(name = "remindForEquipmentMaintenance")
-    public void remindForEquipmentMaintenance() {
-        assertLocked();
-
-        Actor actor = createScheduledJobActor("remindForEquipmentMaintenance");
-        CurrentActorService.runWithActor(actor, maintenanceReminderScheduledJob::run);
-    }
+private void runAs(String schedulerName, Runnable runnable) {
+  Actor actor = createSchedulerActor(schedulerName);
+  CurrentActorService.runWithActor(actor, runnable);
 }
 ```
 
 The `CurrentActorService.runWithActor()` is used to set the `Actor` information into the current thread and MDC.
 
-2. Then create a scheduled job class:
+2. Then create a background runner class:
 
 ```java
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class MaintenanceReminderScheduledJob {
+public class RemindForEquipmentMaintenanceRunner {
 
-    public void run() {
-        log.info("MaintenanceReminderScheduledJob started.");
+   public void run() {
+      log.info("RemindForEquipmentMaintenanceRunner started.");
 
-        //do something
+      //do something
 
-        log.info("MaintenanceReminderScheduledJob ended.");
-    }
+      log.info("RemindForEquipmentMaintenanceRunner ended.");
+   }
 }
 ```
 
-The job class serves the same purpose as `CommandService`, which orchestrates various other components such as
-`Repository`, `AggreateRoot` and `Factory`. Hence, the job itself should not contain business logic.
+The runner class serves the same purpose as `DomainService`.
 
 ### Consuming events from Kafka
 

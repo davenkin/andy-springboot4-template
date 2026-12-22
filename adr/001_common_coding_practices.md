@@ -326,47 +326,38 @@ public int priority() {
 
 - Sometimes you may need to make multiple DomainEvents inherit from the same intermediate base class other than directly
   inherit from [DomainEvent](../src/main/java/com/company/andy/common/event/DomainEvent.java). Please refer
-  to [EquipmentUpdatedEvent](src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentUpdatedEvent.java)
+  to [EquipmentUpdatedEvent](../src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentUpdatedEvent.java)
   as an example, where:
-    - [EquipmentUpdatedEvent](src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentUpdatedEvent.java)
+    - [EquipmentUpdatedEvent](../src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentUpdatedEvent.java)
       is the intermediate base class which itself inherits
-      from [DomainEvent](src/main/java/com/company/andy/common/event/DomainEvent.java)
-    - [EquipmentStatusUpdatedEvent](src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentStatusUpdatedEvent.java)
-      and [EquipmentNameUpdatedEvent](src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentNameUpdatedEvent.java)
+      from [DomainEvent](../src/main/java/com/company/andy/common/event/DomainEvent.java)
+    - [EquipmentStatusUpdatedEvent](../src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentStatusUpdatedEvent.java)
+      and [EquipmentNameUpdatedEvent](../src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentNameUpdatedEvent.java)
       are the subclasses
-      of [EquipmentUpdatedEvent](src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentUpdatedEvent.java)
+      of [EquipmentUpdatedEvent](../src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentUpdatedEvent.java)
 
 - Sometimes you may need multiple event handlers to handle the same event independently. In order to do so, just create
   multiple event handler classes with the same event type, and you are ready to go.
     - Example:
-      both [EquipmentCreatedEventHandler](src/main/java/com/company/andy/feature/equipment/eventhandler/EquipmentCreatedEventHandler.java)
-      and [EquipmentCreatedAnotherEventHandler](src/main/java/com/company/andy/feature/equipment/eventhandler/EquipmentCreatedAnotherEventHandler.java)
+      both [EquipmentCreatedEventHandler](../src/main/java/com/company/andy/feature/equipment/eventhandler/EquipmentCreatedEventHandler.java)
+      and [EquipmentCreatedAnotherEventHandler](../src/main/java/com/company/andy/feature/equipment/eventhandler/EquipmentCreatedAnotherEventHandler.java)
       handle the same
-      event [EquipmentCreatedEvent](src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentCreatedEvent.java)
+      event [EquipmentCreatedEvent](../src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentCreatedEvent.java)
       independently.
 
 - For validating caches in integration tests, you can use `CacheManager` to retrieve the cache value and do validation.
   For example:
 
 ```java
-assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).
-
-get(SYSTEM_SETTINGS_ID));
+assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID));
 ```
 
 - For testing conditions that happen asynchronously, such as cache eviction, use
   [Awaitility](https://github.com/awaitility/awaitility) to poll and assert:
 
 ```java
-await().
-
-atMost(ofMillis(2000)).
-
-untilAsserted(() ->
-
-assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).
-
-get(SYSTEM_SETTINGS_ID)));
+await().atMost(ofMillis(2000))
+        .untilAsserted(() -> assertNull(cacheManager.getCache(ORG_EQUIPMENTS_CACHE).get(orgActor.getOrgId())));
 ```
 
 - [Mongock](https://mongock.io/) is used for database migration, please refer

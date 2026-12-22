@@ -14,7 +14,6 @@ Some common architectural rules are implemented:
 - Domain layer should be under `domain` package
 - Domain layer should not depend on outer layers such as `controller`, `command` and `infrastructure`
 - DomainEvent should be created in a controlled way
-- Annotations should not be used arbitrarily
 - MapStruct should not be used as it's not flexible enough and may cause maintenance issues in the long run
 - Usages on Jackson annotations should be minimized 
 

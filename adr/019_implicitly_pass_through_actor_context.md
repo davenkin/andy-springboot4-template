@@ -1,8 +1,5 @@
 # Implicitly pass through actor context 
 
-// todo: rename: Use Actor to pass request context
-// 包含何时显式，何时隐式，controller和application service层需要显式接收actor，domain层不应该显式接收actor，除非业务强依赖于actor
-
 ## Context
 
 When process a request(such as HTTP requests, Kafka messages, etc.), we normally need to tract who is the caller.
@@ -23,18 +20,36 @@ We've created a framework where actor context is handled centrally, business cod
 
 ![actor context](./image/actor-context.drawio.svg)
 
+- Make sure only the following places can reference Actors:
+  - Controllers
+  - ApplicationServices (CommandService and QueryService)
+  - Schedulers
+
+- Domain layer should not reference Actors, unless your business logic strongly depends on the actor context.
+
 - For HTTP requests, the actor is populated by Spring Security's filters, such as [JwtToOrgActorAuthenticationTokenFilter](../src/main/java/com/company/andy/common/security/JwtToOrgActorAuthenticationTokenFilter.java). In controllers, you can declare your controller method with `@AuthenticationPrincipal` to get the actor object:
 
 ```java
-    @PostMapping
-    @ResponseStatus(CREATED)
-    @Operation(summary = "Create an equipment")
-    public ResponseId createEquipment(@RequestBody @Valid CreateEquipmentCommand command,
-                                      @AuthenticationPrincipal @NotNull Actor actor) {
-        return new ResponseId(this.equipmentCommandService.createEquipment(command, actor.requireOrgId()));
-    }
+@PostMapping
+@ResponseStatus(CREATED)
+@Operation(summary = "Create an equipment")
+public ResponseId createEquipment(
+    @RequestBody @Valid CreateEquipmentCommand command,
+    @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+  return new ResponseId(this.equipmentCommandService.createEquipment(command, orgActor));
+}
 ```
-You should not pass the actor any further than the controllers. Normally in the controller you use the actor to obtain the current `orgId` or `supervisorId` and pass them down the road.
+
+Then the `actor` is passed explicitly to the ApplicationService which is used to obtain context data such `orgId` and implement permission check:
+```java
+@Transactional
+public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor) {
+  Equipment equipment = equipmentFactory.create(command.name(), orgActor.getOrgId());
+  equipmentRepository.save(equipment);
+  log.info("Created Equipment[{}].", equipment.getId());
+  return equipment.getId();
+}
+```
 
 
 - For event handlers, the actor is centrally populated by [EventConsumer](../src/main/java/com/company/andy/common/event/consume/EventConsumer.java) before the event arrives at the event handler:
@@ -64,20 +79,23 @@ public class EquipmentCreatedEventHandler extends AbstractEventHandler<Equipment
 }
 ```
 
-- For scheduled jobs, you should create the actor in job scheduler by using `createScheduledJobActor()`, and then use `CurrentActorService.runWithActor()` to run the job with the actor context:
+- For schedulers, you should create the actor in job scheduler by using `createSchedulerActor()`, and then use `CurrentActorService.runWithActor()` to run the job with the actor context:
 
 ```java
-    @Scheduled(cron = "0 */5 * * * ?")
-    public void houseKeepPublishStagedDomainEvents() {
-        log.debug("Start house keep publish DomainEvents.");
-        assertLocked();
-        Actor actor = createScheduledJobActor("houseKeepPublishStagedDomainEvents");
-        CurrentActorService.runWithActor(actor, () -> domainEventPublisher.publishStagedDomainEvents(100));
-    }
+@Scheduled(cron = "0 */5 * * * ?")
+public void houseKeepPublishStagedDomainEvents() {
+  log.debug("Start house keep publish DomainEvents.");
+  runAs("houseKeepPublishStagedDomainEvents", () -> domainEventPublisher.publishStagedDomainEvents(100));
+}
+
+private void runAs(String schedulerName, Runnable runnable) {
+  Actor actor = createSchedulerActor(schedulerName);
+  CurrentActorService.runWithActor(actor, runnable);
+}
 ```
 
 - The [Actor](../src/main/java/com/company/andy/common/model/actor/Actor.java) object is stored by the framework automatically in the following places:
-  - Stored as `actor` field in [AggregateRoor](../src/main/java/com/company/andy/common/model/AggregateRoot.java) whenever the AggregateRoot is created
+  - Stored as `actor` field in [AggregateRoot](../src/main/java/com/company/andy/common/model/AggregateRoot.java) whenever the AggregateRoot is created
   - Stored as `raisedBy` field in [DomainEvent](../src/main/java/com/company/andy/common/event/DomainEvent.java) whenever a DomainEvent is created
 
 - If there is really a need to access the current actor, you can use [CurrentActorService.currentActor()](../src/main/java/com/company/andy/common/security/CurrentActorService.java).

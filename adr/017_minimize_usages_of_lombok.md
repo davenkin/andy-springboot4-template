@@ -57,7 +57,7 @@ Roots, stick with this in your own code.
 - ValueObjects are immutable, this means you should never use Lombok's `@Data` or `@Setter`.
 
 - Prefer using Java's `Record` for ValueObjects, which eliminates all usages of Lombok.
-  Example: [CreateDemoReservationCommand](../src/main/java/com/company/andy/feature/demoreservation/command/CreateDemoReservationCommand.java):
+  Example: [CreateDemoReservationCommand](../src/main/java/com/company/andy/feature/demoreservation/api/org/command/CreateDemoReservationCommand.java):
 
 ```java
 public record CreateDemoReservationCommand(
@@ -68,7 +68,7 @@ public record CreateDemoReservationCommand(
 
 - Based on the above Java `Record`, you might want to add a builder to it, this can be done with Lombok's `@Builder` as
   the only reference to Lombok.
-  Example: [CreateEquipmentCommand](../src/main/java/com/company/andy/feature/equipment/command/CreateEquipmentCommand.java):
+  Example: [CreateEquipmentCommand](../src/main/java/com/company/andy/feature/equipment/api/org/command/CreateEquipmentCommand.java):
 
 ```java
 @Builder
@@ -113,7 +113,7 @@ public class CreateEquipmentCommand {
 public abstract class PageQuery {}
 ```
 
-In subclass [PageEquipmentsQuery](../src/main/java/com/company/andy/feature/equipment/query/PageEquipmentsQuery.java):
+In subclass [PageEquipmentsQuery](../src/main/java/com/company/andy/feature/equipment/api/org/query/PageEquipmentsQuery.java):
 
 - `@Getter` for getting data
 - `@SuperBuilder` for builder

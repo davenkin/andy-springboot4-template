@@ -20,7 +20,7 @@ the index operation scripts as database migrations.
 
 - Create a Mongock change log class under `src/main/java/com/company/andy/common/migration` folder. Class name should
   follow this format:
-  `Migration[3 digits index]_[SimpleDescriptionOfYourMigration]`. For example `Migration_002_BaseSetup.java`:
+  `Migration_[3 digits index]_[SimpleDescriptionOfYourMigration]`. For example `Migration_002_BaseSetup.java`:
 
 ```java
 @Slf4j
@@ -50,7 +50,7 @@ public class Migration_002_BaseSetup {
 - Do not forget to give your indexes a name using `named()` method, such as `named("idx_status")`. This  will make it easier to manage the indexes in
   the future, especially when you need to drop or modify the indexes.
 
-- Add a method for rollback with `@RollbackExecution` annotation, you may just leave it an empty body. For example:
+- Add a method for rollback with `@RollbackExecution` annotation, you may just leave it an empty body given that transaction already handles rollbacks. For example:
 
 ```java
     @RollbackExecution
