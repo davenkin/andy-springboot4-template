@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Controller should be thin and calls into CommandService and QueryService.
+// Controllers should be thin and delegate to CommandService and QueryService.
 
 @EnableOnlyForLocal
 @Tag(name = "SystemSettingsController", description = "System settings APIs")

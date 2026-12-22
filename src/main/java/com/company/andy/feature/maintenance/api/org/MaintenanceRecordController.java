@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import static org.springframework.http.HttpStatus.CREATED;
 
-// Controller should be thin and calls into CommandService and QueryService.
+// Controllers should be thin and delegate to CommandService and QueryService.
 
 @EnableOnlyForLocal
 @Tag(name = "MaintenanceRecordController", description = "Equipments' maintenance record APIs")

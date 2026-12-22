@@ -60,7 +60,7 @@ public class Equipment extends AggregateRoot {
     }
 
     public static String newEquipmentId() {
-        return "EQP" + newSnowflakeId(); // Generate ID in the code
+        return "EQP" + newSnowflakeId(); // Generate ID for Equipment
     }
 
     public void updateName(String newName) {

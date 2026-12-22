@@ -2,6 +2,7 @@ package com.company.andy.feature.demoreservation.api.platform.query;
 
 // QueryService is used for querying data, which represent the "Q" of CQRS,
 // QueryService can call repositories or directly use MongoTemplate to query database.
+// Here PlatformDemoReservationQueryService belongs to the Platform API plane and should be prefixed with "Platform".
 
 import com.company.andy.common.model.AggregateRoot;
 import com.company.andy.common.model.actor.PlatformActor;

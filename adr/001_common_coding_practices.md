@@ -23,49 +23,86 @@
 | Query request for paged response in Org API plane      | `PageXxxQuery`              | `PageEquipmentsQuery`                     |
 | Query request for paged response in Platform API plane | `PlatformPageXxxQuery`      | `PlatformPageOrgsQuery`                   |
 | Query response in Org API plane                        | `QXxx`                      | `QDetailedEquipment`                      |
-| Query response in Platform API plane                   | `QPlatformXxx`              | `QPlatformPagedDemoReservation`           |
+| Query response in Platform API plane                   | `QPlatformXxx`              | `QPlatformSystemSettings`                 |
 | Paged query response in Org API plane                  | `QPagedXxx`                 | `QPagedEquipment`                         |
 | Paged query response in Platform API plane             | `QPlatformPagedXxx`         | `QPlatformPagedDemoReservation`           |
 | Rest controller                                        | `XxxController`             | `EquipmentController`                     |
 | Controller in Platform API plane                       | `PlatformXxxController`     | `PlatformDemoReservationController`       |
-| Unit tests                                             | `XxxTest`                   | `EquipmentTest`                           |
-| Integration tests                                      | `XxxIntegrationTest`        | `EventConsumerIntegrationTest`            |
-| Integration tests for controllers                      | `XxxControllerTest`         | `EquipmentControllerTest`                 |
+| Unit test                                              | `XxxTest`                   | `EquipmentTest`                           |
+| Integration test                                       | `XxxIntegrationTest`        | `EventConsumerIntegrationTest`            |
+| Integration test for controller                        | `XxxControllerTest`         | `EquipmentControllerTest`                 |
 | Spring Configuration                                   | `XxxConfiguration`          | `CacheConfiguration`                      |
 | Spring Properties                                      | `XxxProperties`             | `CommonProperties`                        |
-| Background runners                                     | `XxxRunner`                 | `RemoveOldConsumingEventsRunner`          |
+| Background runner                                      | `XxxRunner`                 | `RemoveOldConsumingEventsRunner`          |
 | Database migration                                     | `Migration_XYZ_Xxx`         | `Migration_002_BaseSetup`                 |
 
 - Do not rely on databases to generate IDs, instead generate IDs within your own code
   using [SnowflakeIdGenerator.newSnowflakeId()](../src/main/java/com/company/andy/common/utils/SnowflakeIdGenerator.java).
   This means when the object is created, its ID should be generated in the constructor. Reason: This decouples
-  the code from database implementations and also makes testing much easier. Example:
+  the code from database implementations and also makes testing much easier.
+  Example: [Equipment](./../src/main/java/com/company/andy/feature/equipment/domain/Equipment.java).
 
 ```java
-    public static String newEquipmentId() {
-    return "EQP" + newSnowflakeId(); // Generate ID in the code
+public static String newEquipmentId() {
+  return "EQP" + newSnowflakeId(); // Generate ID for Equipment
 }
 ```
 
 - When writing unit tests, you can use `@Mock` and `@InjectMocks` to manage mocks.
   Example: [EquipmentDomainServiceTest](../src/test/java/com/company/andy/feature/equipment/domain/EquipmentDomainServiceTest.java).
-  More details on testing strategy please refer to [014_testing_strategy.md](./014_testing_strategy.md).
+
+```java
+@ExtendWith(MockitoExtension.class)
+class EquipmentDomainServiceTest {
+
+  @Mock // @Mock means it's a mocked object
+  private EquipmentRepository equipmentRepository;
+
+  @InjectMocks // @InjectMocks means automatically inject other @Mock objects into this object
+  private EquipmentDomainService equipmentDomainService;
+
+  @Test
+  void should_update_name() {
+    Mockito.when(equipmentRepository.existsByName(Mockito.anyString(), Mockito.anyString())).thenReturn(false);
+    Equipment equipment = new Equipment("name", Organization.newOrganizationId());
+
+    equipmentDomainService.updateEquipmentName(equipment, "newName");
+
+    assertEquals("newName", equipment.getName());
+  }
+}
+```
+
+More details on testing strategy please refer to [014_testing_strategy.md](./014_testing_strategy.md).
 
 - All integration test classes should extend [IntegrationTest](../src/test/java/com/company/andy/IntegrationTest.java).
-  Example: [EquipmentControllerTest](../src/test/java/com/company/andy/feature/equipment/controller/EquipmentControllerTest.java).
-  More details on testing strategy please refer to [014_testing_strategy.md](./014_testing_strategy.md).
+  Example: [EquipmentControllerTest](../src/test/java/com/company/andy/feature/equipment/controller/EquipmentControllerTest.java)
+  and [EventConsumerIntegrationTest](../src/test/java/com/company/andy/common/event/consume/EventConsumerIntegrationTest.java).
+
+```java
+class EquipmentControllerTest extends IntegrationTest {
+}
+```
+
+```java
+class EventConsumerIntegrationTest extends IntegrationTest {
+}
+```
+
+More details on testing strategy please refer to [014_testing_strategy.md](./014_testing_strategy.md).
 
 - Prefer using Java Record over Lombok for value objects. Reason: Records are Java's built-in support, they are more
-  concise and embodies common best practices like immutability. Example:
+  concise and embodies common best practices like immutability.
+  Example: [QDetailedEquipment](../src/main/java/com/company/andy/feature/equipment/api/org/query/QDetailedEquipment.java).
 
 ```java
 public record QDetailedEquipment(
-        String id,
-        String orgId,
-        String name,
-        EquipmentStatus status,
-        Instant createdAt,
-        String createdBy) {
+    String id,
+    String orgId,
+    String name,
+    EquipmentStatus status,
+    Instant createdAt,
+    String createdBy) {
 }
 ```
 
@@ -80,10 +117,10 @@ public record QDetailedEquipment(
 
 ```java
 public void someMethod() {
-    // more code here
-    throw new ServiceException(EQUIPMENT_NAME_ALREADY_EXISTS,
-            "Equipment Name Already Exists.",
-            NullableMapUtils.mapOf(AggregateRoot.Fields.id, equipment.getId(), Equipment.Fields.name, newName));
+  // more code here
+  throw new ServiceException(EQUIPMENT_NAME_ALREADY_EXISTS,
+      "Equipment Name Already Exists.",
+      NullableMapUtils.mapOf(AggregateRoot.Fields.id, equipment.getId(), Equipment.Fields.name, newName));
 }
 ```
 
@@ -99,19 +136,19 @@ public void someMethod() {
         - `@SuperBuilder`: for builder
         - `@NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator)`: for Json deserialization
 
-Example:
+Example: [PageEquipmentsQuery](../src/main/java/com/company/andy/feature/equipment/api/org/query/PageEquipmentsQuery.java).
 
 ```java
 @Getter
 @SuperBuilder
 @NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator)
 public class PageEquipmentsQuery extends PageQuery {
-    @Schema(description = "Search text")
-    @Max(50)
-    private String search;
+  @Schema(description = "Search text")
+  @Max(50)
+  private String search;
 
-    @Schema(description = "Equipment status to query")
-    private EquipmentStatus status;
+  @Schema(description = "Equipment status to query")
+  private EquipmentStatus status;
 }
 ```
 
@@ -121,18 +158,27 @@ The controller receives a query object using POST method:
 @Operation(summary = "Query equipments with pagination")
 @PostMapping("/paged")
 public PagedResponse<QPagedEquipment> pageEquipments(
-        @RequestBody @Valid PageEquipmentsQuery query,
-        @AuthenticationPrincipal @NotNull Actor actor) {
-    return this.equipmentQueryService.pageEquipments(query, actor.requireOrgId());
+    @RequestBody @Valid PageEquipmentsQuery query,
+    @AuthenticationPrincipal @NotNull OrgActor orgActor) {
+  return this.equipmentQueryService.pageEquipments(query, orgActor);
 }
 ```
 
 - All pagination response should
   return [PagedResponse](../src/main/java/com/company/andy/common/utils/PagedResponse.java). Reason: a unified response
-  model makes it easier for clients(such as web frontend) to consume and also makes the code more consistent.
+  model makes it easier for clients(such as web frontend) to consume and also makes the code more consistent. Example:
+
+```java
+@PostMapping("/paged")
+public PagedResponse<QPagedEquipment> pageEquipments() {}
+```
 
 - Use Java 8's `Instant` to represent timestamp, don't use `OffsetDateTime` or `ZonedDateTime`. Reason: `Instant` is
-  designed for such purpose, there is no point in storing timezone information inside a timestamp.
+  designed for such purpose, there is no point in storing timezone information inside a timestamp. Example:
+
+```java
+private Instant createdAt;
+```
 
 - Use Lombok's `@FieldNameConstants` to access objects' field names. For example, when accessing MongoDB, filed names
   are usually needed:
@@ -140,14 +186,14 @@ public PagedResponse<QPagedEquipment> pageEquipments(
 ```java
 @FieldNameConstants
 public class Equipment extends AggregateRoot {
-    private EquipmentStatus status;
+  private EquipmentStatus status;
 }
 ```
 
 ```java
 private void someMethod() {
-    // Use "Equipment.Fields.status" to access Equipment's "status" field
-    criteria.and(Equipment.Fields.status).is(query.status());
+  // Use "Equipment.Fields.status" to access Equipment's "status" field
+  criteria.and(Equipment.Fields.status).is(query.status());
 }
 ```
 
@@ -156,7 +202,8 @@ private void someMethod() {
   Reason: Spring Data's auto generated repository query method names can be very long and hard to read, also it cannot
   survive code refactoring on method renaming. Instead, implement your own repository classes which
   extends [AbstractMongoRepository](../src/main/java/com/company/andy/common/mongo/AbstractMongoRepository.java), this
-  gives you more freedom:
+  gives you more freedom.
+  Example: [EquipmentRepository](../src/main/java/com/company/andy/feature/equipment/domain/EquipmentRepository.java).
 
 ```java
 @Repository
@@ -171,15 +218,17 @@ public class EquipmentRepository extends AbstractMongoRepository<Equipment> {
 
 ```java
 @Transactional
-public String createEquipment(CreateEquipmentCommand command, String orgId) {
-    Equipment equipment = equipmentFactory.create(command.name(), orgId);
-    equipmentRepository.save(equipment);
-    log.info("Created Equipment[{}].", equipment.getId());
-    return equipment.getId();
-}
+public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor) {}
 ```
 
 - CommandService's methods should contain logs of what has been done.
+
+```java
+public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor) {
+  log.info("Created Equipment[{}].", equipment.getId());
+  //...
+}
+```
 
 - Logs should contain objects' IDs and other important information that can help debugging and tracing:
 
@@ -206,15 +255,15 @@ log.info("Created Equipment[{}].",equipment.getId());
   More info about cache please refer to [013_cache_strategy.md](./013_cache_strategy.md).
 
 ```java
-  @Bean
+@Bean
 public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer(ObjectMapper objectMapper) {
-    return builder -> builder
-            // more code here
-            .withCacheConfiguration(SYSTEM_SETTINGS_CACHE, defaultCacheConfig()
-                    .prefixCacheNameWith(CACHE_PREFIX)
-                    .serializeValuesWith(fromSerializer(new JacksonJsonRedisSerializer<>(objectMapper, SystemSettings.class)))
-                    .entryTtl(ofDays(30)))
-            ;
+  return builder -> builder
+      // more code here
+      .withCacheConfiguration(SYSTEM_SETTINGS_CACHE, defaultCacheConfig()
+          .prefixCacheNameWith(CACHE_PREFIX)
+          .serializeValuesWith(fromSerializer(new JacksonJsonRedisSerializer<>(objectMapper, SystemSettings.class)))
+          .entryTtl(ofDays(30)))
+      ;
 }
 ```
 
@@ -227,13 +276,13 @@ public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer(Obj
   to [010_domain_event_publishing.md](./010_domain_event_publishing.md). For example:
 
 ```java
-    public void updateName(String newName) {
-    if (Objects.equals(newName, this.name)) {
-        return;
-    }
-    this.name = newName;
-    // call raiseEvent() for publishing DomainEvents
-    raiseEvent(new EquipmentNameUpdatedEvent(name, this));
+public void updateName(String newName) {
+  if (Objects.equals(newName, this.name)) {
+    return;
+  }
+  this.name = newName;
+  // call raiseEvent() for publishing DomainEvents
+  raiseEvent(new EquipmentNameUpdatedEvent(name, this));
 }
 ```
 
@@ -248,10 +297,10 @@ public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer(Obj
 @Component
 @RequiredArgsConstructor
 public class EquipmentCreatedAnotherEventHandler extends AbstractEventHandler<EquipmentCreatedEvent> {
-    @Override
-    public void handle(EquipmentCreatedEvent event) {
-        log.info("{} called for Equipment[{}].", this.getClass().getSimpleName(), event.getArId());
-    }
+  @Override
+  public void handle(EquipmentCreatedEvent event) {
+    log.info("{} called for Equipment[{}].", this.getClass().getSimpleName(), event.getArId());
+  }
 }
 ```
 
@@ -260,18 +309,18 @@ public class EquipmentCreatedAnotherEventHandler extends AbstractEventHandler<Eq
 
 ```java
 public boolean isIdempotent() {
-    // By default, all handlers are assumed to be not idempotent by themselves
-    return false;
+  // By default, all handlers are assumed to be not idempotent by themselves
+  return false;
 }
 
 public boolean isTransactional() {
-    // By default, all handlers are assumed to be transactional, we should make handlers to be transactional as much as possible
-    return true;
+  // By default, all handlers are assumed to be transactional, we should make handlers to be transactional as much as possible
+  return true;
 }
 
 public int priority() {
-    // Smaller value means higher priority and will be handled first
-    return 0;
+  // Smaller value means higher priority and will be handled first
+  return 0;
 }
 ```
 
@@ -287,7 +336,7 @@ public int priority() {
       are the subclasses
       of [EquipmentUpdatedEvent](src/main/java/com/company/andy/feature/equipment/domain/event/EquipmentUpdatedEvent.java)
 
-- Sometimes you may need multiple event handlers handle the same event independently. In order to do so, just create
+- Sometimes you may need multiple event handlers to handle the same event independently. In order to do so, just create
   multiple event handler classes with the same event type, and you are ready to go.
     - Example:
       both [EquipmentCreatedEventHandler](src/main/java/com/company/andy/feature/equipment/eventhandler/EquipmentCreatedEventHandler.java)
@@ -309,7 +358,15 @@ get(SYSTEM_SETTINGS_ID));
   [Awaitility](https://github.com/awaitility/awaitility) to poll and assert:
 
 ```java
-await().atMost(ofMillis(2000)).untilAsserted(() ->assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).get(SYSTEM_SETTINGS_ID)));
+await().
+
+atMost(ofMillis(2000)).
+
+untilAsserted(() ->
+
+assertNotNull(cacheManager.getCache(SYSTEM_SETTINGS_CACHE).
+
+get(SYSTEM_SETTINGS_ID)));
 ```
 
 - [Mongock](https://mongock.io/) is used for database migration, please refer
@@ -318,12 +375,12 @@ await().atMost(ofMillis(2000)).untilAsserted(() ->assertNotNull(cacheManager.get
 
 - Database indexes should be managed by Mongock migrations,
   take [Migration_002_BaseSetup](../src/main/java/com/company/andy/common/migration/Migration_002_BaseSetup.java) as an
-  example. Also, make sure that every index has a specified name for better index maintainability.
+  example. Also, make sure that every index has a specified name for better index maintainability. Example:
 
 ```java
 private void ensurePublishingDomainEventIndexes(MongoTemplate mongoTemplate) {
-    IndexOperations indexOperations = mongoTemplate.indexOps(PublishingDomainEvent.class);
-    indexOperations.createIndex(new Index().on(PublishingDomainEvent.Fields.status, DESC).named("idx_status"));
+  IndexOperations indexOperations = mongoTemplate.indexOps(PublishingDomainEvent.class);
+  indexOperations.createIndex(new Index().on(PublishingDomainEvent.Fields.status, DESC).named("idx_status"));
 }
 ```
 
@@ -331,13 +388,10 @@ private void ensurePublishingDomainEventIndexes(MongoTemplate mongoTemplate) {
   Use it inside CommandService and QueryService:
 
 ```java
-    @Transactional
+@Transactional
 public String createDemoReservation(CreateDemoReservationCommand command) {
-    rateLimiter.applyFor("create_demo_reservation", 5);
-    DemoReservation demoReservation = demoReservationFactory.createDemoReservation(command.mobileNumber());
-    demoReservationRepository.save(demoReservation);
-    log.info("Created DemoReservation[{}].", demoReservation.getId());
-    return demoReservation.getId();
+  rateLimiter.applyFor("create_demo_reservation", 5);
+  // ...
 }
 ```
 
@@ -347,11 +401,11 @@ public String createDemoReservation(CreateDemoReservationCommand command) {
   testing. Example:
 
 ```java
-    private void ensureMongoCollectionsExists() {
-    createCollection(SystemSettings.class)
-    createCollection(Equipment.class);
-    // more code here
-    log.info("Created all MongoDB collections.");
+private void ensureMongoCollectionsExists() {
+  createCollection(SystemSettings.class)
+  createCollection(Equipment.class);
+  // more code here
+  log.info("Created all MongoDB collections.");
 }
 ```
 
@@ -368,9 +422,10 @@ public String createDemoReservation(CreateDemoReservationCommand command) {
 
 - If distributed lock is required, use
   Shedlock's [LockingTaskExecutor](../src/main/java/com/company/andy/common/configuration/DistributedLockConfiguration.java).
+
 ```java
 var result = lockingTaskExecutor.executeWithLock(() -> doPublishStagedDomainEvents(batchSize),
-                    new LockConfiguration(now(), "publish-domain-events", ofMinutes(5), ofMillis(1)));
+    new LockConfiguration(now(), "publish-domain-events", ofMinutes(5), ofMillis(1)));
 ```
 
 - Make configuration files, e.g. `application.yaml` as simple as possible, prefer using constants in the code for

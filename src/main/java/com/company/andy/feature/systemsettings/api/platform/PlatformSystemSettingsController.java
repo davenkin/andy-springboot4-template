@@ -15,7 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-// Controller should be thin and calls into CommandService and QueryService.
+// Controllers should be thin and delegate to CommandService and QueryService.
 // Here PlatformSystemSettingsController belongs to the Platform API plane and should be prefixed with "Platform".
 
 @EnableOnlyForLocal

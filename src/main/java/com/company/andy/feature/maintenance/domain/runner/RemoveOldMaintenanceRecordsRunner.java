@@ -14,6 +14,9 @@ import java.time.Instant;
 import static java.time.temporal.ChronoUnit.DAYS;
 import static org.springframework.data.mongodb.core.query.Criteria.where;
 
+// Runners are background operations which operate on single or multiple objects.
+// Runners can use either Repository or MongoTemplate to access database.
+
 @Slf4j
 @Component
 @RequiredArgsConstructor

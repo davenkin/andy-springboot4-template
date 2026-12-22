@@ -12,6 +12,9 @@ import static java.util.Objects.requireNonNull;
 
 // CommandService handles Command objects and orchestrates the processing flow.
 // CommandService should not contain business logic but delegate to AggregateRoot or DomainService.
+// CommandService represents the "C" in CQRS
+// Here PlatformSystemSettingsCommandService belongs to the Platform API plane and should be prefixed with "Platform".
+
 
 @Slf4j
 @Component

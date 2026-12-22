@@ -11,6 +11,7 @@ import lombok.experimental.SuperBuilder;
 import static lombok.AccessLevel.PRIVATE;
 
 // All pagination queries should extends from PageQuery.
+// Here PlatformPageDemoReservationsQuery belongs to the Platform API plane and should be prefixed with "Platform".
 
 @Getter
 @SuperBuilder

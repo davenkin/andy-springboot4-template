@@ -18,9 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// Controller should be thin and calls into CommandService and QueryService.
+// Controllers should be thin and delegate to CommandService and QueryService.
 // Here PlatformDemoReservationController belongs to the Platform API plane and should be prefixed with "Platform".
-
 
 @EnableOnlyForLocal
 @Tag(name = "DemoReservationController", description = "Demo reservation APIs for Platform API plane")

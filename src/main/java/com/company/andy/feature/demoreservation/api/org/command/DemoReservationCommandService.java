@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 // CommandService handles Command objects and orchestrates the processing flow.
 // CommandService should not contain business logic but delegate to AggregateRoot or DomainService.
+// CommandService represents the "C" in CQRS
 
 @Slf4j
 @Component

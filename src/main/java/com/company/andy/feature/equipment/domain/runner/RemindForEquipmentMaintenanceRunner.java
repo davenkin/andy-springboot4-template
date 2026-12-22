@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-// ScheduledService is run by Scheduler.
+// Runners are background operations which operate on single or multiple objects.
+// Runners can use either Repository or MongoTemplate to access database.
+
 
 @Slf4j
 @Component

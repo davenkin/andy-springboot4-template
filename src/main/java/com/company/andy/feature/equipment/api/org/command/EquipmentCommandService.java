@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 // CommandService handles Command objects and orchestrates the processing flow.
 // CommandService should not contain business logic but delegate to AggregateRoot or DomainService.
+// CommandService represents the "C" in CQRS
 
 @Slf4j
 @Component
@@ -29,6 +30,7 @@ public class EquipmentCommandService {
         return equipment.getId();
     }
 
+    // Demonstrates how to use DomainService
     @Transactional
     public void updateEquipmentName(String equipmentId, UpdateEquipmentNameCommand command, OrgActor orgActor) {
         Equipment equipment = equipmentRepository.byId(equipmentId, orgActor.getOrgId());

@@ -6,6 +6,7 @@ import lombok.Builder;
 import java.time.Instant;
 
 // Query response object's name should be prefixed with "Q".
+// Here QPlatformPagedDemoReservation belongs to the Platform API plane and should be prefixed with "QPlatform".
 
 @Builder
 @Schema(description = "Paged demo reservation")
