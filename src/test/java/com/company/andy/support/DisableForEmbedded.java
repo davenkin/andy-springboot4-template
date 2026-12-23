@@ -9,6 +9,8 @@ import java.lang.annotation.Target;
 import static java.lang.annotation.ElementType.*;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
+// Used on integeration tests methods for disabling a certain test for "local-it-embedded" profile
+
 @Target({METHOD, TYPE, ANNOTATION_TYPE})
 @Retention(RUNTIME)
 @Documented
