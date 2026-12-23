@@ -8,7 +8,6 @@ import com.company.andy.feature.maintenance.api.org.command.CreateMaintenanceRec
 import com.company.andy.feature.maintenance.api.org.command.MaintenanceRecordCommandService;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecord;
 import com.company.andy.feature.maintenance.domain.MaintenanceRecordRepository;
-import com.company.andy.feature.maintenance.domain.runner.RemoveOldMaintenanceRecordsRunner;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.query.Query;

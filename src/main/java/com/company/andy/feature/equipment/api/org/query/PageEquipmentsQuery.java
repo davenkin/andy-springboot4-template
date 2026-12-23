@@ -4,7 +4,6 @@ import com.company.andy.common.utils.PageQuery;
 import com.company.andy.feature.equipment.domain.EquipmentStatus;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -18,11 +17,11 @@ import static lombok.AccessLevel.PRIVATE;
 @SuperBuilder
 @NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator)
 public class PageEquipmentsQuery extends PageQuery {
-  @Schema(description = "Search text")
-  @Size(max = 50)
-  private String search;
+    @Schema(description = "Search text")
+    @Size(max = 50)
+    private String search;
 
-  @Schema(description = "Equipment status to query")
-  private EquipmentStatus status;
+    @Schema(description = "Equipment status to query")
+    private EquipmentStatus status;
 }
 
