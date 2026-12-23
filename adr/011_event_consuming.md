@@ -27,7 +27,7 @@ events:
 
 - When consuming an event, the only steps from your side are:
   - ensure the event's topic is subscribed to
-     in [SpringKafkaEventListener](../src/main/java/com/company/andy/common/event/consume/infrastructure/SpringKafkaEventListener.java)
+     in [SpringKafkaEventListener](../src/main/java/com/company/andy/common/event/consume/infrastructure/SpringKafkaEventListener.java) and delivered to [EventConsumer](../src/main/java/com/company/andy/common/event/consume/EventConsumer.java) by calling for example `EventConsumer.consumeDomainEvent(DomainEvent event)`
   - implement an event handler that
     extends [AbstractEventHandler](../src/main/java/com/company/andy/common/event/consume/AbstractEventHandler.java)
    
@@ -122,6 +122,7 @@ public class SpringKafkaEventListener {
     }
 
     // Entry point for consuming external events
+    // This is just for demonstration purpose, in real world, you should add your own consumeXxxEvent(XxxEvent event)
     public void consumeExternalEvent(ExternalEvent event) {
         this.consume(new ConsumingEvent(event.getEventId(), event));
     }

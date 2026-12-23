@@ -45,6 +45,7 @@ public class EventConsumer {
     }
 
     // Entry point for consuming external events
+    // This is just for demonstration purpose, in real world, you should add your own consumeXxxEvent(XxxEvent event)
     public void consumeExternalEvent(ExternalEvent event) {
         this.consume(new ConsumingEvent(event.getEventId(), event));
     }
