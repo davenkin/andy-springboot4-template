@@ -15,7 +15,7 @@ import org.springframework.data.mongodb.core.index.IndexOperations;
 
 import static org.springframework.data.domain.Sort.Direction.DESC;
 
-// Class name should follow format: "Migration[3 digits index]_[SimpleDescriptionOfYourMigration]"
+// Class name should follow format: "Migration_[3 digits index]_[SimpleDescriptionOfYourMigration]"
 
 @Slf4j
 @ChangeUnit(id = "Migration_002_BaseSetup", order = "002", author = "andy", transactional = false)
