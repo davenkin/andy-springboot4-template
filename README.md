@@ -44,15 +44,6 @@ This is a template Spring Boot 4 project with the following features:
 - [Junit 5](https://junit.org/junit5/)
 - [ArchUnit](https://www.archunit.org/)
 
-## Documentation tools
-
-- We use [draw.io](https://www.drawio.com/) for drawing diagrams and export the diagrams into SVG file containing the original
-  draw.io diagram data which allows for future editing. You can do this by enabling the `Include a copy of my diagram`
-  option in the export dialog.
-- We use [PlantUML](https://plantuml.com/) for UML diagrams in various documentation files. Please install
-  PlantUML plugin in your IDE to view the UML diagrams. For example, in IntelliJ IDEA you can install
-  the [plantuml4java](https://plugins.jetbrains.com/plugin/7017-plantuml4idea) plugin.
-
 ## How to run locally
 
 - First run `./start-docker-compose.sh` to start the following middleware using Docker:
@@ -105,6 +96,16 @@ When implementing you own code, please use the below sample AggregateRoots as re
 The APIs for these sample AggregateRoots are only exposed in local and testing environments. You may keep them in your
 real project as implementation references. If you choose to delete them, make sure you also update the ADR documents that
 reference them.
+
+## Documentation tools
+
+- We use [draw.io](https://www.drawio.com/) for drawing diagrams and export the diagrams into SVG file containing the original
+  draw.io diagram data which allows for future editing. You can do this by enabling the `Include a copy of my diagram`
+  option in the export dialog.
+- We use [PlantUML](https://plantuml.com/) for UML diagrams in various documentation files. Please install
+  PlantUML plugin in your IDE to view the UML diagrams. For example, in IntelliJ IDEA you can install
+  the [plantuml4java](https://plugins.jetbrains.com/plugin/7017-plantuml4idea) plugin.
+
 
 ## What's not demonstrated in this template project?
 
