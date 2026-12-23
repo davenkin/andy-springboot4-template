@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 
-import static com.company.andy.common.exception.ErrorCode.EQUIPMENT_NAME_ALREADY_EXISTS;
+import static com.company.andy.common.exception.BusinessErrorCode.EQUIPMENT_NAME_ALREADY_EXISTS;
 import static com.company.andy.common.utils.NullableMapUtils.mapOf;
 
 // DomainSservice handles domain logic that's not suitable to be put inside AggregateRoot.

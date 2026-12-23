@@ -1,13 +1,14 @@
 package com.company.andy.common.utils;
 
-import com.company.andy.common.exception.ServiceException;
+import static java.util.Objects.requireNonNull;
+
+import static com.company.andy.common.exception.CommonErrorCode.SYSTEM_ERROR;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 
-import static com.company.andy.common.exception.ErrorCode.SYSTEM_ERROR;
-import static java.util.Objects.requireNonNull;
-import static org.apache.commons.lang3.StringUtils.isBlank;
+import com.company.andy.common.exception.ServiceException;
 
 public class CommonUtils {
 
@@ -26,7 +27,7 @@ public class CommonUtils {
         Type[] typeArguments = parameterizedSuper.getActualTypeArguments();
         if (typeArguments.length != 1) {
             throw new ServiceException(
-                    SYSTEM_ERROR,
+                SYSTEM_ERROR,
                     "Expecting exactly one parameterized type argument for[" + inputClass.getName() + "],but got " + typeArguments.length + ". "
             );
         }

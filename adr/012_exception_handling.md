@@ -23,12 +23,14 @@ Whenever you need to throw an exception, throw this `ServiceException` with the 
   own messages
 
 ```java
-someMethod() {
+public void someMethod() {
   throw new ServiceException(EQUIPMENT_NAME_ALREADY_EXISTS,
       "Equipment Name Already Exists.",
       NullableMapUtils.mapOf(AggregateRoot.Fields.id, equipment.getId(), Equipment.Fields.name, newName));
 }
 ```
+
+- [ErrorCode](../src/main/java/com/company/andy/common/exception/ErrorCode.java) is an interface with a default implementation [CommonErrorCode](../src/main/java/com/company/andy/common/exception/CommonErrorCode.java) that contains common error codes. You should create your own implementation of `ErrorCode` for your domain errors, such as [BusinessErrorCode](../src/main/java/com/company/andy/common/exception/BusinessErrorCode.java).
 
 ## API error responses
 
@@ -41,7 +43,7 @@ is built from
   "error": {
     "code": "BAD_REQUEST",
     "message": "string",
-    "status": 0,
+    "status": 400,
     "path": "string",
     "timestamp": "2025-08-18T13:00:03.144Z",
     "traceId": "string",
@@ -53,7 +55,7 @@ is built from
 }
 ```
 
-There are 2 places of configuration that enables unified API errors:
+In order to get unified API errors, the following components should all be considered and configured properly:
 
 - [GlobalExceptionHandler](../src/main/java/com/company/andy/common/exception/GlobalExceptionHandler.java): handles
   exceptions raised from Spring MVC

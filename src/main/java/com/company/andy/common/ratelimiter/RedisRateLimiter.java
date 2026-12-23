@@ -1,6 +1,7 @@
 package com.company.andy.common.ratelimiter;
 
 import com.company.andy.common.configuration.property.CommonProperties;
+import com.company.andy.common.exception.CommonErrorCode;
 import com.company.andy.common.exception.ServiceException;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -11,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.UUID;
 
-import static com.company.andy.common.exception.ErrorCode.TOO_MANY_REQUEST;
+import static com.company.andy.common.exception.CommonErrorCode.TOO_MANY_REQUESTS;
 import static com.company.andy.common.utils.CommonUtils.requireNonBlank;
 import static com.company.andy.common.utils.NullableMapUtils.mapOf;
 
@@ -100,7 +101,7 @@ public class RedisRateLimiter implements RateLimiter {
 
         if (result == 0L) {
             throw new ServiceException(
-                    TOO_MANY_REQUEST, "Too many requests.",
+                TOO_MANY_REQUESTS, "Too many requests.",
                     mapOf("key", key, "tps", tps));
         }
 

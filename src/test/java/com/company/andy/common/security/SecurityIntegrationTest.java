@@ -1,5 +1,14 @@
 package com.company.andy.common.security;
 
+import static com.company.andy.TestFixture.RANDOM_ACTOR_ORIGIN;
+import static com.company.andy.TestFixture.randomServiceClientId;
+import static com.company.andy.TestFixture.randomSupervisorActor;
+import static com.company.andy.common.exception.CommonErrorCode.AUTHENTICATION_FAILED;
+import static com.company.andy.common.utils.Constants.ORG_ID_HEADER;
+import static com.company.andy.feature.equipment.EquipmentTestFixture.randomCreateEquipmentCommand;
+import static com.company.andy.feature.organization.domain.Organization.newOrganizationId;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.exception.ApiError;
 import com.company.andy.common.exception.QApiErrorResponse;
@@ -10,13 +19,6 @@ import com.company.andy.feature.demoreservation.api.platform.query.PlatformPageD
 import com.company.andy.feature.equipment.domain.EquipmentRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import static com.company.andy.TestFixture.*;
-import static com.company.andy.common.exception.ErrorCode.AUTHENTICATION_FAILED;
-import static com.company.andy.common.utils.Constants.ORG_ID_HEADER;
-import static com.company.andy.feature.equipment.EquipmentTestFixture.randomCreateEquipmentCommand;
-import static com.company.andy.feature.organization.domain.Organization.newOrganizationId;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SecurityIntegrationTest extends IntegrationTest {
     @Autowired
@@ -32,7 +34,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
         ApiError error = response.error();
         assertEquals(401, error.status());
-        assertEquals(AUTHENTICATION_FAILED, error.code());
+        assertEquals(AUTHENTICATION_FAILED.name(), error.code());
     }
 
     @Test
@@ -45,7 +47,7 @@ public class SecurityIntegrationTest extends IntegrationTest {
 
         ApiError error = response.error();
         assertEquals(401, error.status());
-        assertEquals(AUTHENTICATION_FAILED, error.code());
+        assertEquals(AUTHENTICATION_FAILED.name(), error.code());
     }
 
     @Test
