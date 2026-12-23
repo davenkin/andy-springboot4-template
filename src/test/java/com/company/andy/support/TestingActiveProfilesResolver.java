@@ -5,6 +5,8 @@ import org.springframework.test.context.ActiveProfilesResolver;
 
 import java.util.Arrays;
 
+// Enables integration tests to run with different Spring profiles by setting the "spring.profiles.active" system property in the CLI.
+
 @NullMarked
 public class TestingActiveProfilesResolver implements ActiveProfilesResolver {
     private static final String ACTIVE_PROFILES_PROPERTY = "spring.profiles.active";
