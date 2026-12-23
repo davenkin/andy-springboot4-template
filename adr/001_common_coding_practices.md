@@ -434,3 +434,10 @@ var result = lockingTaskExecutor.executeWithLock(() -> doPublishStagedDomainEven
     }
 ```
 - For calling external systems using `RestClient`, always wrap `RestClient` inside `Proxy` classes and make sure nowhere except `Proxy` classes directly call `RestClient`. Reason: This helps make the API interactions with external systems in a central place and makes it easier to mock in unit tests and integration tests.
+- For JSON serialization/deserialization, a single Jackson `JsonMapper` is used throughout the application, which is configured in [CommonConfiguration](../src/main/java/com/company/andy/common/configuration/CommonConfiguration.java). Do not create your own `JsonMapper` instances, instead inject the configured `JsonMapper` into your classes.
+```java
+    @Bean
+    public JsonMapperBuilderCustomizer jsonMapperBuilderCustomizer() {
+       // ...
+    }
+```

@@ -3,10 +3,11 @@
 This is a template Spring Boot 4 project with the following features:
 
 - Data persistence using [Spring Data MongoDB](https://spring.io/projects/spring-data-mongodb/)
+- API Security using [Spring Security Oauth2 Resource Server](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html)
 - Messaging using [Spring for Apache Kafka](https://spring.io/projects/spring-kafka)
 - Caching using [Spring Data Redis](https://spring.io/projects/spring-data-redis)
 - API documentation using [springdoc-openapi](https://springdoc.org/)
-- Data migration using [Mongock](https://mongock.io/)
+- Database migration using [Mongock](https://mongock.io/)
 - Architecture validation using [ArchUnit](https://www.archunit.org/)
 - Distributed lock using [Shedlock](https://github.com/lukas-krecan/ShedLock)
 - Standardized [folder structure](adr/002_project_structure.md) with business first approach
@@ -26,13 +27,14 @@ This is a template Spring Boot 4 project with the following features:
   and [OpenTelemetry](https://spring.io/blog/2025/11/18/opentelemetry-with-spring-boot)
 - [RestClient](src/main/java/com/company/andy/common/configuration/RestClientConfiguration.java) for making external API
   calls
-- Internationalization (i18n) support with [Spring MessageSource](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#context-functionality-messagesource)
+- Internationalization [I18n](src/main/java/com/company/andy/common/i18n/I18n.java) support by [Spring MessageSource](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#context-functionality-messagesource)
 
 ## Tech stack
 
 - [Java 25](https://www.oracle.com/java/technologies/javase/jdk25-archive-downloads.html)
 - [Spring Boot 4](https://docs.spring.io/spring-boot/index.html)
 - [Spring Data MongoDB](https://spring.io/projects/spring-data-mongodb/)
+- [Spring Security Oauth2 Resource Server](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/index.html)
 - [Spring Data Redis](https://spring.io/projects/spring-data-redis/)
 - [Spring for Apache Kafka](https://spring.io/projects/spring-kafka/)
 - [Mongock](https://mongock.io/)
@@ -42,7 +44,7 @@ This is a template Spring Boot 4 project with the following features:
 - [Junit 5](https://junit.org/junit5/)
 - [ArchUnit](https://www.archunit.org/)
 
-## Editing tools
+## Documentation tools
 
 - We use [draw.io](https://www.drawio.com/) for drawing diagrams and export the diagrams into SVG file containing the original
   draw.io diagram data which allows for future editing. You can do this by enabling the `Include a copy of my diagram`
@@ -59,7 +61,7 @@ This is a template Spring Boot 4 project with the following features:
     - `Kafka UI`: [http://localhost:8125](http://localhost:8125)
     - `RustFS UI`: [http://localhost:5216](http://localhost:5216), login with username `rustfsaccesskey` and password `rustfssecretkey`
     - `Keycloak`: [http://localhost:7125](http://localhost:7125), login with username `admin` and password `admin`, more
-      local user accounts refer to [keycloak-data/README.md](keycloak-data/README.md)
+      local user accounts refer to [keycloak-data/README.md](keycloak-data/introduction.md)
     - `Redis`: localhost:6125, password: `aredissecret`
 - Run the application locally in one of the following ways:
     - `./run-local.sh`: this starts the application with debug port on 5005, assuming docker-compose is already up
@@ -101,7 +103,7 @@ When implementing you own code, please use the below sample AggregateRoots as re
 - [DemoReservation](src/main/java/com/company/andy/feature/demoreservation/domain/DemoReservation.java): Represents a demo reservation requested by any user including anonymous users.
 
 The APIs for these sample AggregateRoots are only exposed in local and testing environments. You may keep them in your
-real project as implementation references. If you choose to delete them, make sure you also update the ADRs that
+real project as implementation references. If you choose to delete them, make sure you also update the ADR documents that
 reference them.
 
 ## What's not demonstrated in this template project?
