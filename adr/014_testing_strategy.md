@@ -221,7 +221,7 @@ and [TestingActorJwtDecoder](../src/test/java/com/company/andy/support/TestingAc
 - Simulates the real HTTP API calling process, other than just calling controller/service method directly
 
 In [IntegrationTest.bearerAuthHeaderOf(Actor actor)](../src/test/java/com/company/andy/IntegrationTest.java), the current
-actor is been serialized into JSON string and put into `Authorization` header to mimic a JWT token, which is then sent
+actor is been serialized into JSON string with Base64 encoded and put into `Authorization` header to mimic a JWT token, which is then sent
 to the controller API.
 Upon receiving the request,
 the [TestingActorJwtDecoder](../src/test/java/com/company/andy/support/TestingActorJwtDecoder.java) decodes the JSON
@@ -238,29 +238,29 @@ parameter annotated with `@AuthenticationPrincipal`.
 4. If DomainEvents are raised, you can verify it using `latestDomainEventFor()`
 
 ```java
-    @Test
-    void should_create_equipment() {
-        // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
-        CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
+@Test
+void should_create_equipment() {
+  // Prepare
+  OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
+  CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
 
-        // Execute
-        ResponseId responseId = restTestClient.post()
-                .uri("/equipments").headers(bearerAuthHeaderOf(orgActor))
-                .body(createEquipmentCommand)
-                .exchange().expectStatus().isCreated()
-                .expectBody(ResponseId.class).returnResult().getResponseBody();
+  // Execute
+  ResponseId responseId = restTestClient.post()
+      .uri("/equipments").headers(bearerAuthHeaderOf(orgActor))
+      .body(createEquipmentCommand)
+      .exchange().expectStatus().isCreated()
+      .expectBody(ResponseId.class).returnResult().getResponseBody();
 
-        // Verify
-        String equipmentId = responseId.id();
-        Equipment equipment = equipmentRepository.byId(equipmentId);
-        assertEquals(createEquipmentCommand.name(), equipment.getName());
-        assertEquals(orgActor.requireOrgId(), equipment.getOrgId());
+  // Verify
+  String equipmentId = responseId.id();
+  Equipment equipment = equipmentRepository.byId(equipmentId);
+  assertEquals(createEquipmentCommand.name(), equipment.getName());
+  assertEquals(orgActor.getOrgId(), equipment.getOrgId());
 
-        // Verify raised DomainEvent(s)
-        EquipmentCreatedEvent equipmentCreatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
-        assertEquals(equipmentId, equipmentCreatedEvent.getEquipmentId());
-    }
+  // Verify raised DomainEvent(s)
+  EquipmentCreatedEvent equipmentCreatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
+  assertEquals(equipmentId, equipmentCreatedEvent.getEquipmentId());
+}
 ```
 
 #### Test internal DomainEvent handlers
@@ -276,29 +276,29 @@ Controller API calling.
    `latestDomainEventFor()`
 
 ```java
-    @Test
-    void update_equipment_name_should_also_sync_to_maintenance_records() {
-        // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
-        CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.requireOrgId());
-        String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
-                orgActor.requireOrgId());
+@Test
+void update_equipment_name_should_also_sync_to_maintenance_records() {
+  // Prepare
+  OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
+  CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
+  String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
+  String maintenanceRecordId = maintenanceRecordCommandService.createMaintenanceRecord(randomCreateMaintenanceRecordCommand(equipmentId),
+      orgActor);
 
-        UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
-        restTestClient.put()
-                .uri("/equipments/{id}/name", equipmentId).headers(bearerAuthHeaderOf(orgActor))
-                .body(updateEquipmentNameCommand)
-                .exchange().expectStatus().isOk();
-        EquipmentNameUpdatedEvent equipmentNameUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT,
-                EquipmentNameUpdatedEvent.class);
+  UpdateEquipmentNameCommand updateEquipmentNameCommand = randomUpdateEquipmentNameCommand();
+  restTestClient.put()
+      .uri("/equipments/{id}/name", equipmentId).headers(bearerAuthHeaderOf(orgActor))
+      .body(updateEquipmentNameCommand)
+      .exchange().expectStatus().isOk();
+  EquipmentNameUpdatedEvent equipmentNameUpdatedEvent = latestDomainEventFor(equipmentId, EQUIPMENT_NAME_UPDATED_EVENT,
+      EquipmentNameUpdatedEvent.class);
 
-        // Execute
-        eventConsumer.consumeDomainEvent(equipmentNameUpdatedEvent);
+  // Execute
+  eventConsumer.consumeDomainEvent(equipmentNameUpdatedEvent);
 
-        // Verify
-        assertEquals(updateEquipmentNameCommand.name(), maintenanceRecordRepository.byId(maintenanceRecordId).getEquipmentName());
-    }
+  // Verify
+  assertEquals(updateEquipmentNameCommand.name(), maintenanceRecordRepository.byId(maintenanceRecordId).getEquipmentName());
+}
 ```
 
 #### Test external event handlers
@@ -314,39 +314,39 @@ their own test files, as they are not triggered by our own controller APIs but b
    `latestDomainEventFor()`
 
 ```java
-    @Test
-    void external_maintenance_record_created_event_should_be_added() {
-        // Prepare
-        OrgActor orgActor = createTestOrgAndMember().toOrgActor();
-        CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
-        String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor.requireOrgId());
+@Test
+void external_maintenance_record_created_event_should_be_added() {
+  // Prepare
+  OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
+  CreateEquipmentCommand createEquipmentCommand = randomCreateEquipmentCommand();
+  String equipmentId = equipmentCommandService.createEquipment(createEquipmentCommand, orgActor);
 
-        ExternalMaintenanceRecordCreatedEvent externalEvent = ExternalMaintenanceRecordCreatedEvent.builder()
-                .eventId(randomExternalEventId())
-                .eventType("MAINTENANCE_RECORD_CREATED")
-                .channelRecordId(UUID.randomUUID().toString())
-                .equipmentId(equipmentId)
-                .equipmentStatus(EquipmentStatus.RUNNING)
-                .description("This is a maintenance record from external system")
-                .build();
+  ExternalMaintenanceRecordCreatedEvent externalEvent = ExternalMaintenanceRecordCreatedEvent.builder()
+      .eventId(UUID.randomUUID().toString())
+      .eventType("MAINTENANCE_RECORD_CREATED")
+      .channelRecordId(UUID.randomUUID().toString())
+      .equipmentId(equipmentId)
+      .equipmentStatus(EquipmentStatus.RUNNING)
+      .description("This is a maintenance record from external system")
+      .build();
 
-        // Execute
-        eventConsumer.consumeExternalEvent(externalEvent);
+  // Execute
+  eventConsumer.consumeExternalEvent(externalEvent);
 
-        // Verify
-        Equipment equipment = equipmentRepository.byId(equipmentId);
-        MaintenanceRecord record = maintenanceRecordRepository.latestForOptional(equipmentId).get();
-        assertEquals(externalEvent.getChannelRecordId(), record.getChannelRecordId());
-        assertEquals(EXTERNAL, record.getChannel());
-        assertEquals(externalEvent.getEquipmentStatus(), record.getStatus());
-        assertEquals(equipment.getName(), record.getEquipmentName());
+  // Verify
+  Equipment equipment = equipmentRepository.byId(equipmentId);
+  MaintenanceRecord record = maintenanceRecordRepository.latestForOptional(equipmentId).get();
+  assertEquals(externalEvent.getChannelRecordId(), record.getChannelRecordId());
+  assertEquals(EXTERNAL, record.getChannel());
+  assertEquals(externalEvent.getEquipmentStatus(), record.getStatus());
+  assertEquals(equipment.getName(), record.getEquipmentName());
 
-        // Verify raised DomainEvent(s)
-        MaintenanceRecordCreatedEvent internalEvent = latestDomainEventFor(record.getId(),
-                MAINTENANCE_RECORD_CREATED_EVENT,
-                MaintenanceRecordCreatedEvent.class);
-        assertEquals(equipmentId, internalEvent.getEquipmentId());
-    }
+  // Verify raised DomainEvent(s)
+  MaintenanceRecordCreatedEvent internalEvent = latestDomainEventFor(record.getId(),
+      MAINTENANCE_RECORD_CREATED_EVENT,
+      MaintenanceRecordCreatedEvent.class);
+  assertEquals(equipmentId, internalEvent.getEquipmentId());
+}
 ```
 
 #### Testing Runners

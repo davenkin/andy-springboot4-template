@@ -109,7 +109,11 @@ public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor)
 
 ```java
 public class EquipmentRepository extends AbstractMongoRepository<Equipment> {
-  void save(Equipment equipment);
+   @Override
+   public void save(Equipment equipment) {
+      super.save(equipment);
+      evictCachedEquipmentSummaries(equipment.getOrgId());
+   }
 }
 ```
 

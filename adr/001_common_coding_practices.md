@@ -193,7 +193,7 @@ public class Equipment extends AggregateRoot {
 ```java
 private void someMethod() {
   // Use "Equipment.Fields.status" to access Equipment's "status" field
-  criteria.and(Equipment.Fields.status).is(query.status());
+  criteria.and(Equipment.Fields.status).is(query.getStatus());
 }
 ```
 
@@ -271,7 +271,7 @@ public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer(Obj
   the business objects, and then published asynchronously triggered by
   MongoDB's [Change Stream](https://www.mongodb.com/docs/manual/changestreams/). The Change Stream configuration can be
   found in [EventConfiguration](../src/main/java/com/company/andy/common/event/EventConfiguration.java). When publish
-  your own DomainEvent, you don't need to touch all of these, instead just call `raiseDomainEvent()` method from your
+  your own DomainEvent, you don't need to touch all of these, instead just call `raiseEvent()` method from your
   AggregateRoot and everything else will be handled for you automatically. More details please refer
   to [010_domain_event_publishing.md](./010_domain_event_publishing.md). For example:
 

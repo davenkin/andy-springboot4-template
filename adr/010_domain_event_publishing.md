@@ -82,17 +82,15 @@ public void save(AR ar) {
   requireNonNull(ar, arType() + " must not be null.");
   requireNonBlank(ar.getId(), arType() + " ID must not be blank.");
 
-  ar.onModify(currentOperator.id());
-  mongoTemplate.save(ar);
-  stageEvents(ar.getEvents());
+  List<DomainEvent> events = ar.getEvents();
   ar.clearEvents();
+  mongoTemplate.save(ar);
+  stageEvents(events);
 }
 
 private void stageEvents(List<DomainEvent> events) {
   if (isNotEmpty(events)) {
     List<DomainEvent> orderedEvents = events.stream().sorted(comparing(DomainEvent::getRaisedAt)).toList();
-    String raisedBy = currentOperator.id();
-    orderedEvents.forEach(event -> event.raisedBy(raisedBy));
     publishingDomainEventDao.stage(orderedEvents);
   }
 }
@@ -159,7 +157,7 @@ public void publishStagedDomainEvents(int batchSize) {
   try {
     // Use a distributed lock to ensure only one node get run as a time, otherwise it may easily result in duplicated events
     var result = lockingTaskExecutor.executeWithLock(() -> doPublishStagedDomainEvents(batchSize),
-        new LockConfiguration(now(), "publish-domain-events", ofMinutes(1), ofMillis(1)));
+        new LockConfiguration(now(), "publish-domain-events", ofMinutes(5), ofMillis(1)));
     List<String> publishedEventIds = result.getResult();
     if (isNotEmpty(publishedEventIds)) {
       log.debug("Published DomainEvents {}.", publishedEventIds);

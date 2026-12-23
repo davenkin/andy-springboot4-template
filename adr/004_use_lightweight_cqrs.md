@@ -65,7 +65,7 @@ public PagedResponse<QPagedEquipment> pageEquipments(PageEquipmentsQuery query, 
   // more code omitted
 
   // use query model QPagedEquipment instead of domain model Equipment
-  List<QPagedEquipment> equipments = mongoTemplate.find(query.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
+  List<QPagedEquipment> equipments = mongoTemplate.find(mongoQuery.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
   return new PagedResponse<>(equipments, pageable, count);
 }
 ```

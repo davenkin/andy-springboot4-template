@@ -55,17 +55,17 @@ public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor)
 - For event handlers, the actor is centrally populated by [EventConsumer](../src/main/java/com/company/andy/common/event/consume/EventConsumer.java) before the event arrives at the event handler:
 
 ```java
-    private void handleIdempotently(AbstractEventHandler<?> handler, ConsumingEvent consumingEvent) {
-        if (handler.isIdempotent() || this.consumingEventDao.markEventAsConsumedByHandler(consumingEvent, handler)) {
-            Object event = consumingEvent.getEvent();
-            ActorOrigin origin = ActorOrigin.fromEvent(event.getClass().getName(), consumingEvent.getEventId());
-            Actor actor = Actor.createEventHandlerActor(handler.getClass().getName(), origin);
-            CurrentActorService.runWithActor(actor, () -> ((AbstractEventHandler<Object>) handler).handle(event));
-        } else {
-            log.warn("Event[{}:{}] has already been consumed by handler[{}], skip handling.",
-                    consumingEvent.getType(), consumingEvent.getEventId(), handler.getName());
-        }
-    }
+private void handleIdempotently(AbstractEventHandler<?> handler, ConsumingEvent consumingEvent) {
+  if (handler.isIdempotent() || this.consumingEventDao.markEventAsConsumedByHandler(consumingEvent, handler)) {
+    Object event = consumingEvent.getEvent();
+    ActorOrigin origin = ActorOrigin.fromEvent(event.getClass().getName(), consumingEvent.getEventId());
+    Actor actor = Actor.createEventHandlerActor(handler.getClass().getName(), origin);
+    CurrentActorService.runWithActor(actor, () -> handler.handleEventObject(event));
+  } else {
+    log.warn("Event[{}:{}] has already been consumed by handler[{}], skip handling.",
+            consumingEvent.getType(), consumingEvent.getEventId(), handler.getName());
+  }
+}
 ```
 
 In event handlers, you do not need to and should not access the actor:
@@ -95,7 +95,7 @@ private void runAs(String schedulerName, Runnable runnable) {
 ```
 
 - The [Actor](../src/main/java/com/company/andy/common/model/actor/Actor.java) object is stored by the framework automatically in the following places:
-  - Stored as `actor` field in [AggregateRoot](../src/main/java/com/company/andy/common/model/AggregateRoot.java) whenever the AggregateRoot is created
+  - Stored as `creator` field in [AggregateRoot](../src/main/java/com/company/andy/common/model/AggregateRoot.java) whenever the AggregateRoot is created
   - Stored as `raisedBy` field in [DomainEvent](../src/main/java/com/company/andy/common/event/DomainEvent.java) whenever a DomainEvent is created
 
 - If there is really a need to access the current actor, you can use [CurrentActorService.currentActor()](../src/main/java/com/company/andy/common/security/CurrentActorService.java).

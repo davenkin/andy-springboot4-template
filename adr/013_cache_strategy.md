@@ -22,13 +22,13 @@ Example of using `@Cacheable` and `@CacheEvict`:
 @Repository
 @RequiredArgsConstructor
 public class SystemSettingsRepository extends AbstractMongoRepository<SystemSettings> {
-   
-    @Cacheable(value = SYSTEM_SETTINGS_CACHE, key = "'SYSTEM_SETTINGS'")
-    public SystemSettings cachedSystemSettings() {
-        return super.byIdOptional(SYSTEM_SETTINGS_ID).orElse(null);
-    }
 
-    @Override
+  @Cacheable(value = SYSTEM_SETTINGS_CACHE, key = "'SYSTEM_SETTINGS'")
+  public SystemSettings cachedSystemSettings() {
+     return this.getSystemSettings();
+  }
+
+   @Override
     @CacheEvict(value = SYSTEM_SETTINGS_CACHE, allEntries = true)
     public void save(SystemSettings systemSettings) {
         super.save(systemSettings);
@@ -80,20 +80,22 @@ public record CachedOrgEquipmentSummaries(List<EquipmentSummary> summaries) {
 
 5. In the Repository, create standalone methods for retrieving the cache:
 ```java
-    @Cacheable(value = SYSTEM_SETTINGS_CACHE, key = "'SYSTEM_SETTINGS'")
-    public SystemSettings cachedSystemSettings() {
-        return super.byIdOptional(SYSTEM_SETTINGS_ID).orElse(null);
-    }
+@Cacheable(value = SYSTEM_SETTINGS_CACHE, key = "'SYSTEM_SETTINGS'")
+public SystemSettings cachedSystemSettings() {
+   return this.getSystemSettings();
+}
 ```
 
 6. When retrieving the cache, call the cached method:
 ```java
-    public QSystemSettings getSystemSettings() {
-        SystemSettings systemSettings = systemSettingsRepository.cachedSystemSettings();
-        return QSystemSettings.builder()
-                .baseSettings(systemSettings.getBaseSettings())
-                .build();
-    }
+public QSystemSettings getSystemSettings(OrgActor orgActor) {
+   requireNonNull(orgActor, "orgActor must not be null.");
+
+   SystemSettings systemSettings = systemSettingsRepository.cachedSystemSettings();
+   return QSystemSettings.builder()
+           .baseSettings(systemSettings.getBaseSettings())
+           .build();
+}
 ```
 
 7. Evict the cache when necessary, for example, in the `save()` method of the Repository:

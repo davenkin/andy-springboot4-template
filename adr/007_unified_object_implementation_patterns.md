@@ -422,12 +422,12 @@ handler [EquipmentDeletedEventEventHandler](../src/main/java/com/company/andy/fe
 @Component
 @RequiredArgsConstructor
 public class EquipmentDeletedEventEventHandler extends AbstractEventHandler<EquipmentDeletedEvent> {
-    private final DeleteAllMaintenanceRecordsUnderEquipmentTask deleteAllMaintenanceRecordsUnderEquipmentTask;
+  private final DeleteAllMaintenanceRecordsUnderEquipmentRunner deleteAllMaintenanceRecordsUnderEquipmentRunner;
 
-    @Override
-    public void handle(EquipmentDeletedEvent event) {
-        SilentExecutor.execute(() -> deleteAllMaintenanceRecordsUnderEquipmentTask.run(event.getEquipmentId()));
-    }
+  @Override
+  public void handle(EquipmentDeletedEvent event) {
+    SilentExecutor.execute(() -> deleteAllMaintenanceRecordsUnderEquipmentRunner.run(event.getEquipmentId()));
+  }
 }
 ```
 
@@ -509,7 +509,7 @@ public class EquipmentQueryService {
     
     // code omitted
 
-    List<QPagedEquipment> equipments = mongoTemplate.find(query.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
+    List<QPagedEquipment> equipments = mongoTemplate.find(mongoQuery.with(pageable), QPagedEquipment.class, EQUIPMENT_COLLECTION);
     return new PagedResponse<>(equipments, pageable, count);
   }
 }
