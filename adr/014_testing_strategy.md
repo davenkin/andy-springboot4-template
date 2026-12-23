@@ -24,7 +24,7 @@ We choose to write both unit tests and integration tests.
 - Event handlers, both internal DomainEvents and external events,
   e.g. [ExternalMaintenanceRecordCreatedEventHandlerTest](../src/test/java/com/company/andy/feature/maintenance/eventhandler/external/ExternalMaintenanceRecordCreatedEventHandlerTest.java)
 - Runners,
-  e.g. [RemoveOldMaintenanceRecordsRunnerIntegrationTest](../src/test/java/com/company/andy/feature/maintenance/schedule/RemoveOldMaintenanceRecordsRunnerIntegrationTest.java)
+  e.g. [RemoveOldMaintenanceRecordsRunnerIntegrationTest](../src/test/java/com/company/andy/feature/maintenance/domain/runner/RemoveOldMaintenanceRecordsRunnerIntegrationTest.java)
 
 #### No need to write tests for:
 
@@ -67,8 +67,8 @@ class EquipmentTest {
   void should_create_equipment() {
     Equipment equipment = new Equipment("name", Organization.newOrganizationId());
     assertEquals("name", equipment.getName());
-    assertEquals(1, equipment.getEvents().size());
-    assertTrue(equipment.getEvents().stream()
+    assertEquals(1, equipment.getDomainEvents().size());
+    assertTrue(equipment.getDomainEvents().stream()
         .anyMatch(domainEvent -> domainEvent.getType() == EQUIPMENT_CREATED_EVENT));
   }
 }

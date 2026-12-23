@@ -41,7 +41,7 @@ public class SystemSettings extends AggregateRoot {
 
         BaseSettings oldBaseSettings = this.baseSettings;
         this.baseSettings = newSettings;
-        raiseEvent(new SystemBaseSettingsUpdatedEvent(oldBaseSettings, this));
+        raiseDomainEvent(new SystemBaseSettingsUpdatedEvent(oldBaseSettings, this));
     }
 
     @Override

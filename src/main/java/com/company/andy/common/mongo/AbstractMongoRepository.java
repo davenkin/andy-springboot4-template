@@ -58,10 +58,10 @@ public abstract class AbstractMongoRepository<AR extends AggregateRoot> {
         requireNonNull(ar, arType() + " must not be null.");
         requireNonBlank(ar.getId(), arType() + " ID must not be blank.");
 
-        List<DomainEvent> events = ar.getEvents();
-        ar.clearEvents();
+        List<DomainEvent> events = ar.getDomainEvents();
+        ar.clearDomainEvents();
         mongoTemplate.save(ar);
-        stageEvents(events);
+        stageDomainEvents(events);
     }
 
     @Transactional
@@ -70,19 +70,19 @@ public abstract class AbstractMongoRepository<AR extends AggregateRoot> {
             return;
         }
         checkSameOrg(ars);
-        List<DomainEvent> allEvents = new ArrayList<>();
+        List<DomainEvent> allDomainEvents = new ArrayList<>();
         ars.forEach(ar -> {
             requireNonBlank(ar.getId(), arType() + " ID must not be blank.");
 
-            List<DomainEvent> arEvents = ar.getEvents();
+            List<DomainEvent> arEvents = ar.getDomainEvents();
             if (isNotEmpty(arEvents)) {
-                allEvents.addAll(arEvents);
+                allDomainEvents.addAll(arEvents);
             }
-            ar.clearEvents();
+            ar.clearDomainEvents();
             mongoTemplate.save(ar);
         });
 
-        stageEvents(allEvents);
+        stageDomainEvents(allDomainEvents);
     }
 
     @Transactional
@@ -91,8 +91,8 @@ public abstract class AbstractMongoRepository<AR extends AggregateRoot> {
         requireNonBlank(ar.getId(), arType() + " ID must not be blank.");
 
         mongoTemplate.remove(ar);
-        stageEvents(ar.getEvents());
-        ar.clearEvents();
+        stageDomainEvents(ar.getDomainEvents());
+        ar.clearDomainEvents();
     }
 
     @Transactional
@@ -101,20 +101,20 @@ public abstract class AbstractMongoRepository<AR extends AggregateRoot> {
             return;
         }
         checkSameOrg(ars);
-        List<DomainEvent> events = new ArrayList<>();
+        List<DomainEvent> allDomainEvents = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         ars.forEach(ar -> {
             requireNonBlank(ar.getId(), arType() + " ID must not be blank.");
 
-            if (isNotEmpty(ar.getEvents())) {
-                events.addAll(ar.getEvents());
+            if (isNotEmpty(ar.getDomainEvents())) {
+                allDomainEvents.addAll(ar.getDomainEvents());
             }
             ids.add(ar.getId());
-            ar.clearEvents();
+            ar.clearDomainEvents();
         });
 
         mongoTemplate.remove(query(where(MONGO_ID).in(ids)), arClass);
-        stageEvents(events);
+        stageDomainEvents(allDomainEvents);
     }
 
     public AR byId(String id) {
@@ -176,7 +176,7 @@ public abstract class AbstractMongoRepository<AR extends AggregateRoot> {
         return this.arClass.getSimpleName();
     }
 
-    private void stageEvents(List<DomainEvent> events) {
+    private void stageDomainEvents(List<DomainEvent> events) {
         if (isNotEmpty(events)) {
             List<DomainEvent> orderedEvents = events.stream().sorted(comparing(DomainEvent::getRaisedAt)).toList();
             publishingDomainEventDao.stage(orderedEvents);

@@ -144,7 +144,7 @@ Example: [PageEquipmentsQuery](../src/main/java/com/company/andy/feature/equipme
 @NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator)
 public class PageEquipmentsQuery extends PageQuery {
   @Schema(description = "Search text")
-  @Max(50)
+  @Size(max=50)
   private String search;
 
   @Schema(description = "Equipment status to query")
@@ -271,7 +271,7 @@ public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer(Obj
   the business objects, and then published asynchronously triggered by
   MongoDB's [Change Stream](https://www.mongodb.com/docs/manual/changestreams/). The Change Stream configuration can be
   found in [EventConfiguration](../src/main/java/com/company/andy/common/event/EventConfiguration.java). When publish
-  your own DomainEvent, you don't need to touch all of these, instead just call `raiseEvent()` method from your
+  your own DomainEvent, you don't need to touch all of these, instead just call `raiseDomainEvent()` method from your
   AggregateRoot and everything else will be handled for you automatically. More details please refer
   to [010_domain_event_publishing.md](./010_domain_event_publishing.md). For example:
 
@@ -281,8 +281,8 @@ public void updateName(String newName) {
     return;
   }
   this.name = newName;
-  // call raiseEvent() for publishing DomainEvents
-  raiseEvent(new EquipmentNameUpdatedEvent(name, this));
+  // call raiseDomainEvent() for publishing DomainEvents
+  raiseDomainEvent(new EquipmentNameUpdatedEvent(name, this));
 }
 ```
 

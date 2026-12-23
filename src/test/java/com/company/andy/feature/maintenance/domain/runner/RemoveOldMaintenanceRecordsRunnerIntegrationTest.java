@@ -1,4 +1,4 @@
-package com.company.andy.feature.maintenance.schedule;
+package com.company.andy.feature.maintenance.domain.runner;
 
 import com.company.andy.IntegrationTest;
 import com.company.andy.common.model.AggregateRoot;

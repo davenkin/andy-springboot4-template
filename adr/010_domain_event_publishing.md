@@ -32,7 +32,7 @@ refer to [event consuming](011_event_consuming.md) for more detail.
 
 ## Implementation
 
-- For sending a DomainEvent, the only action that you need is calling `raiseEvent()` from an AggregateRoot:
+- For sending a DomainEvent, the only action that you need is calling `raiseDomainEvent()` from an AggregateRoot:
 
 ```java
     public void updateName(String newName) {
@@ -40,8 +40,8 @@ refer to [event consuming](011_event_consuming.md) for more detail.
             return;
         }
         this.name = newName;
-        // call raiseEvent() for publishing DomainEvents
-        raiseEvent(new EquipmentNameUpdatedEvent(name, this));
+        // call raiseDomainEvent() for publishing DomainEvents
+        raiseDomainEvent(new EquipmentNameUpdatedEvent(name, this));
     }
 ```
 
@@ -57,12 +57,12 @@ to [DomainEvent section of object implementation patterns](007_unified_object_im
 
 The following steps are already been implemented for you, but for illustration let's walk them through.
 
-- After `AggregateRoot.raiseEvent()` is called, the event is stored inside the AggregateRoot object temporarily:
+- After `AggregateRoot.raiseDomainEvent()` is called, the event is stored inside the AggregateRoot object temporarily:
 
 ```java
-    // raiseEvent() only stores events in AggregateRoot temporarily, the events will then be persisted into DB by Repository within the same transaction that saves the AggregateRoot object
+    // raiseDomainEvent() only stores events in AggregateRoot temporarily, the events will then be persisted into DB by Repository within the same transaction that saves the AggregateRoot object
     // The actual sending of events to messaging middleware is handled by DomainEventPublisher
-    protected final void raiseEvent(DomainEvent event) {
+    protected final void raiseDomainEvent(DomainEvent event) {
         requireNonNull(event, "event must not be null.");
         requireNonNull(event.getType(), "event's type must not be null.");
         requireNonBlank(event.getArId(), "event's arId must not be null.");
@@ -82,13 +82,13 @@ public void save(AR ar) {
   requireNonNull(ar, arType() + " must not be null.");
   requireNonBlank(ar.getId(), arType() + " ID must not be blank.");
 
-  List<DomainEvent> events = ar.getEvents();
-  ar.clearEvents();
+  List<DomainEvent> events = ar.getDomainEvents();
+  ar.clearDomainEvents();
   mongoTemplate.save(ar);
-  stageEvents(events);
+  stageDomainEvents(events);
 }
 
-private void stageEvents(List<DomainEvent> events) {
+private void stageDomainEvents(List<DomainEvent> events) {
   if (isNotEmpty(events)) {
     List<DomainEvent> orderedEvents = events.stream().sorted(comparing(DomainEvent::getRaisedAt)).toList();
     publishingDomainEventDao.stage(orderedEvents);

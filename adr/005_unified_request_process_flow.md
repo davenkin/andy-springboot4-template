@@ -43,7 +43,7 @@ Actor -> Controller: createEquipment(command,actor)
 Controller -> CommandService: createEquipment(command,actor)
 CommandService -> Factory: create(command.name(), orgId)
 Factory -> AggregateRoot: new Equipment(name, orgId)
-AggregateRoot -> AggregateRoot: raiseEvent(new EquipmentCreatedEvent())
+AggregateRoot -> AggregateRoot: raiseDomainEvent(new EquipmentCreatedEvent())
 AggregateRoot --> Factory: created equipment
 Factory --> CommandService: created equipment
 CommandService -> Repository: save(equipment)
@@ -87,7 +87,7 @@ public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor)
 ```
 
 4. `Equipment` constructor generates the ID for `Equipment` using `newEquipmentId()`, then sets data fields, and raises
-   `EquipmentCreatedEvent` using `raiseEvent()`. The `EquipmentCreatedEvent` will be sent to Kafka automatically by the
+   `EquipmentCreatedEvent` using `raiseDomainEvent()`. The `EquipmentCreatedEvent` will be sent to Kafka automatically by the
    event infrastructure and no further actions are required from your side:
 
 ```java
@@ -97,7 +97,7 @@ public String createEquipment(CreateEquipmentCommand command, OrgActor orgActor)
         super(newEquipmentId(), orgId);
         this.name = name;
         this.engine = new EquipmentEngine("DEFAULT_ENGINE_MODEL");
-        raiseEvent(new EquipmentCreatedEvent(this));
+        raiseDomainEvent(new EquipmentCreatedEvent(this));
     }
 
     public static String newEquipmentId() {
@@ -131,7 +131,7 @@ Controller -> CommandService: updateEquipmentHolder(equipmentId, command,actor)
 CommandService -> Repository: byId(id, orgId)
 Repository --> CommandService: fetched equipment
 CommandService -> AggregateRoot: equipment.updateHolder(command.name())
-AggregateRoot -> AggregateRoot: raiseEvent(new EquipmentHolderUpdatedEvent())
+AggregateRoot -> AggregateRoot: raiseDomainEvent(new EquipmentHolderUpdatedEvent())
 AggregateRoot --> CommandService: success
 CommandService -> Repository: save(equipment)
 Repository --> CommandService: success
@@ -207,7 +207,7 @@ Repository --> CommandService: fetched equipment
 CommandService -> DomainService: updateEquipmentName(equipment, command.name())
 DomainService -> DomainService: apply business logic
 DomainService -> AggregateRoot: equipment.updateName(newName);
-AggregateRoot -> AggregateRoot: raiseEvent(new EquipmentNameUpdatedEvent())
+AggregateRoot -> AggregateRoot: raiseDomainEvent(new EquipmentNameUpdatedEvent())
 AggregateRoot --> DomainService: success
 DomainService --> CommandService: success
 CommandService -> Repository: save(equipment)
@@ -254,7 +254,7 @@ Controller -> CommandService: deleteEquipment(equipmentId, actor)
 CommandService -> Repository: byId(equipmentId, orgId)
 Repository --> CommandService: fetched equipment
 CommandService -> AggregateRoot: equipment.onDelete()
-AggregateRoot -> AggregateRoot: raiseEvent(new EquipmentDeletedEvent())
+AggregateRoot -> AggregateRoot: raiseDomainEvent(new EquipmentDeletedEvent())
 AggregateRoot --> CommandService: success
 CommandService -> Repository: delete(equipment)
 Repository --> CommandService: success
@@ -296,7 +296,7 @@ Equipment equipment = equipmentRepository.byId(equipmentId, orgId);
 
 ```java
     public void onDelete() {
-        raiseEvent(new EquipmentDeletedEvent(this));
+        raiseDomainEvent(new EquipmentDeletedEvent(this));
     }
 ```
 

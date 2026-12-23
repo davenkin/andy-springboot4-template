@@ -73,15 +73,15 @@ class AggregateRootTest {
         AggregateRoot ar = new AggregateRoot("some-id", newOrganizationId()) {
         };
 
-        assertNull(ar.getEvents());
+        assertNull(ar.getDomainEvents());
 
-        ar.raiseEvent(new DomainEvent(DomainEventType.EQUIPMENT_CREATED_EVENT, ar) {
+        ar.raiseDomainEvent(new DomainEvent(DomainEventType.EQUIPMENT_CREATED_EVENT, ar) {
         });
 
-        assertEquals(1, ar.getEvents().size());
+        assertEquals(1, ar.getDomainEvents().size());
 
-        ar.clearEvents();
-        assertNull(ar.getEvents());
+        ar.clearDomainEvents();
+        assertNull(ar.getDomainEvents());
     }
 
 }

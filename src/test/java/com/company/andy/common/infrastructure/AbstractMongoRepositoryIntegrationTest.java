@@ -33,16 +33,16 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
     void should_save_ar() {
         OrgActor orgActor = createTestingOrgAndMember().toOrgActor();
         Equipment equipment = equipmentFactory.create(randomEquipmentName(), orgActor.getOrgId());
-        assertEquals(1, equipment.getEvents().size());
-        assertInstanceOf(EquipmentCreatedEvent.class, equipment.getEvents().get(0));
+        assertEquals(1, equipment.getDomainEvents().size());
+        assertInstanceOf(EquipmentCreatedEvent.class, equipment.getDomainEvents().get(0));
         equipmentRepository.save(equipment);
 
-        assertNull(equipment.getEvents());
+        assertNull(equipment.getDomainEvents());
 
         EquipmentCreatedEvent createdEvent = latestDomainEventFor(equipment.getId(), EQUIPMENT_CREATED_EVENT, EquipmentCreatedEvent.class);
         assertEquals(equipment.getId(), createdEvent.getEquipmentId());
         Equipment dbAr = equipmentRepository.byIdOptional(equipment.getId()).get();
-        assertNull(dbAr.getEvents());
+        assertNull(dbAr.getDomainEvents());
     }
 
     @Test
@@ -80,7 +80,7 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
         createdEquipment.onDelete();
         equipmentRepository.delete(createdEquipment);
 
-        assertNull(equipment.getEvents());
+        assertNull(equipment.getDomainEvents());
         assertFalse(equipmentRepository.byIdOptional(equipment.getId()).isPresent());
         EquipmentDeletedEvent deletedEvent = latestDomainEventFor(equipment.getId(), EQUIPMENT_DELETED_EVENT, EquipmentDeletedEvent.class);
         assertEquals(equipment.getId(), deletedEvent.getEquipmentId());
@@ -99,8 +99,8 @@ class AbstractMongoRepositoryIntegrationTest extends IntegrationTest {
         createdEquipment2.onDelete();
         equipmentRepository.delete(List.of(createdEquipment1, createdEquipment2));
 
-        assertNull(equipment1.getEvents());
-        assertNull(equipment2.getEvents());
+        assertNull(equipment1.getDomainEvents());
+        assertNull(equipment2.getDomainEvents());
         assertFalse(equipmentRepository.byIdOptional(equipment1.getId()).isPresent());
         assertFalse(equipmentRepository.byIdOptional(equipment2.getId()).isPresent());
 

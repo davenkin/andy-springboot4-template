@@ -34,7 +34,7 @@ public abstract class AggregateRoot {
     // refer to: https://microservices.io/patterns/data/transactional-outbox.html.
     // Here @Transient is very important for not persisting events within the AggregateRoot.
     @Transient
-    private List<DomainEvent> events;
+    private List<DomainEvent> domainEvents;
 
     private Instant createdAt;
 
@@ -87,32 +87,32 @@ public abstract class AggregateRoot {
     }
 
 
-    // raiseEvent() only stores events in AggregateRoot temporarily,
+    // raiseDomainEvent() only stores events in AggregateRoot temporarily,
     // the events will then be persisted into DB by Repository within the same transaction that saves the AggregateRoot.
     // The actual sending of events to messaging middleware is handled by DomainEventPublisher.
-    protected final void raiseEvent(DomainEvent event) {
+    protected final void raiseDomainEvent(DomainEvent event) {
         requireNonNull(event, "event must not be null.");
         requireNonNull(event.getType(), "event's type must not be null.");
         requireNonBlank(event.getArId(), "event's arId must not be null.");
 
-        events().add(event);
+        domainEvents().add(event);
     }
 
-    private List<DomainEvent> events() {
-        if (events == null) {
-            this.events = new ArrayList<>();
+    private List<DomainEvent> domainEvents() {
+        if (domainEvents == null) {
+            this.domainEvents = new ArrayList<>();
         }
 
-        return events;
+        return domainEvents;
     }
 
-    public final void clearEvents() {
-        this.events = null;
+    public final void clearDomainEvents() {
+        this.domainEvents = null;
     }
 
     protected boolean isPlatformObject() {
         // An AggregateRoot object is either a platform object or an org object.
-        // Platform object has no orgId, org object has orgId.
+        // Platform objects are system wide and don't have orgId, org objects are specific to an org hence have orgId.
         // Default to false which means it's an org object.
         // Platform object should override this and return true.
         return false;

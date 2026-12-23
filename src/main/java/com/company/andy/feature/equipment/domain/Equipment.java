@@ -40,7 +40,7 @@ public class Equipment extends AggregateRoot {
         super(newEquipmentId(), orgId);
         this.name = name;
         this.engine = new EquipmentEngine("DEFAULT_ENGINE_MODEL");
-        raiseEvent(new EquipmentCreatedEvent(this));
+        raiseDomainEvent(new EquipmentCreatedEvent(this));
     }
 
     public Equipment(
@@ -56,7 +56,7 @@ public class Equipment extends AggregateRoot {
         super(id, orgId);
         this.name = name;
         this.engine = engine;
-        raiseEvent(new EquipmentCreatedEvent(this));
+        raiseDomainEvent(new EquipmentCreatedEvent(this));
     }
 
     public static String newEquipmentId() {
@@ -68,8 +68,8 @@ public class Equipment extends AggregateRoot {
             return;
         }
         this.name = newName;
-        // call raiseEvent() for publishing DomainEvents
-        raiseEvent(new EquipmentNameUpdatedEvent(name, this));
+        // call raiseDomainEvent() for publishing DomainEvents
+        raiseDomainEvent(new EquipmentNameUpdatedEvent(name, this));
     }
 
     public void updateHolder(String newHolder) {
@@ -79,7 +79,7 @@ public class Equipment extends AggregateRoot {
 
         String oldHolder = this.holder;
         this.holder = newHolder;
-        raiseEvent(new EquipmentHolderUpdatedEvent(oldHolder, newHolder, this));
+        raiseDomainEvent(new EquipmentHolderUpdatedEvent(oldHolder, newHolder, this));
     }
 
     public void updateStatus(EquipmentStatus status) {
@@ -87,7 +87,7 @@ public class Equipment extends AggregateRoot {
             return;
         }
         this.status = status;
-        raiseEvent(new EquipmentStatusUpdatedEvent(this.status, this));
+        raiseDomainEvent(new EquipmentStatusUpdatedEvent(this.status, this));
     }
 
     public void startEngine() {
@@ -95,6 +95,6 @@ public class Equipment extends AggregateRoot {
     }
 
     public void onDelete() {
-        raiseEvent(new EquipmentDeletedEvent(this));
+        raiseDomainEvent(new EquipmentDeletedEvent(this));
     }
 }

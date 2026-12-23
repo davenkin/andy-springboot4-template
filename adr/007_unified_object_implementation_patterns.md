@@ -81,7 +81,7 @@ public class Equipment extends AggregateRoot {
         super(newEquipmentId(), orgId);
         this.name = name;
         this.engine = new EquipmentEngine("DEFAULT_ENGINE_MODEL");
-        raiseEvent(new EquipmentCreatedEvent(this));
+        raiseDomainEvent(new EquipmentCreatedEvent(this));
     }
 
     public static String newEquipmentId() {
@@ -93,7 +93,7 @@ public class Equipment extends AggregateRoot {
             return;
         }
         this.name = newName; // Update object state 
-        raiseEvent(new EquipmentNameUpdatedEvent(name, this)); // Raise DomainEvent
+        raiseDomainEvent(new EquipmentNameUpdatedEvent(name, this)); // Raise DomainEvent
     }
 }
 ```
@@ -314,7 +314,7 @@ itself, hence `EquipmentDomainService` is used instead.
   inside [DomainEventType](../src/main/java/com/company/andy/common/event/DomainEventType.java)
 - DomainEvents should hold enough context data about what has happened, but not the whole AggregateRoot or non-relevant
   data
-- DomainEvents are only raised from AggregateRoots by using `AggregateRoot.raiseEvent()` method
+- DomainEvents are only raised from AggregateRoots by using `AggregateRoot.raiseDomainEvent()` method
 - DomainEvents have the following class level annotations:
     - `@Getter`: for retrieving data (actually getters are quite bad as it violates information hiding principle, but
       for convenience let's keep them)
@@ -542,7 +542,7 @@ public class EquipmentQueryService {
 @NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator)
 public class PageEquipmentsQuery extends PageQuery {
     @Schema(description = "Search text")
-    @Max(50)
+    @Size(max=50)
     private String search;
 
     @Schema(description = "Equipment status to query")

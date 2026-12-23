@@ -53,7 +53,7 @@ public class MaintenanceRecord extends AggregateRoot {
         this.status = status;
         this.description = description;
         this.channel = INTERNAL;
-        raiseEvent(new MaintenanceRecordCreatedEvent(this));
+        raiseDomainEvent(new MaintenanceRecordCreatedEvent(this));
     }
 
     public MaintenanceRecord(
@@ -73,7 +73,7 @@ public class MaintenanceRecord extends AggregateRoot {
         this.description = description;
         this.channel = EXTERNAL;
         this.channelRecordId = channelRecordId;
-        raiseEvent(new MaintenanceRecordCreatedEvent(this));
+        raiseDomainEvent(new MaintenanceRecordCreatedEvent(this));
     }
 
     public static String newMaintenanceRecordId() {
@@ -81,6 +81,6 @@ public class MaintenanceRecord extends AggregateRoot {
     }
 
     public void onDelete() {
-        raiseEvent(new MaintenanceRecordDeletedEvent(this));
+        raiseDomainEvent(new MaintenanceRecordDeletedEvent(this));
     }
 }

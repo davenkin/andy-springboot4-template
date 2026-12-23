@@ -78,7 +78,7 @@ events with type `EquipmentCreatedEvent`.
     - If `isIdempotent()` return `true` and `isTransactional()` return `false`, the `consuming-event` table is not used
       for
       idempotency as the handler is already idempotent itself, the handler will not be put inside a transaction
-- During the processing of events, new events can be raised by calling `AggregateRoot.raiseEvent()`
+- During the processing of events, new events can be raised by calling `AggregateRoot.raiseDomainEvent()`
 
 ## Event consuming infrastructure
 

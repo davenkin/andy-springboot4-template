@@ -27,7 +27,7 @@ This is a template Spring Boot 4 project with the following features:
   and [OpenTelemetry](https://spring.io/blog/2025/11/18/opentelemetry-with-spring-boot)
 - [RestClient](src/main/java/com/company/andy/common/configuration/RestClientConfiguration.java) for making external API
   calls
-- Internationalization [I18n](src/main/java/com/company/andy/common/i18n/I18n.java) support by [Spring MessageSource](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#context-functionality-messagesource)
+- Internationalization ([I18n](src/main/java/com/company/andy/common/i18n/I18n.java)) support by [Spring MessageSource](https://docs.spring.io/spring-framework/docs/current/reference/html/core.html#context-functionality-messagesource)
 
 ## Tech stack
 

@@ -12,8 +12,8 @@ class EquipmentTest {
     void should_create_equipment() {
         Equipment equipment = new Equipment("name", Organization.newOrganizationId());
         assertEquals("name", equipment.getName());
-        assertEquals(1, equipment.getEvents().size());
-        assertTrue(equipment.getEvents().stream()
+        assertEquals(1, equipment.getDomainEvents().size());
+        assertTrue(equipment.getDomainEvents().stream()
                 .anyMatch(domainEvent -> domainEvent.getType() == EQUIPMENT_CREATED_EVENT));
     }
 }

@@ -31,7 +31,7 @@ public class DemoReservation extends AggregateRoot {
     public DemoReservation(String mobileNumber) {
         super(newDemoReservationId());
         this.mobileNumber = mobileNumber;
-        raiseEvent(new DemoReservationCreatedEvent(this));
+        raiseDomainEvent(new DemoReservationCreatedEvent(this));
     }
 
     public static String newDemoReservationId() {
