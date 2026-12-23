@@ -28,6 +28,9 @@ class AggregateRootTest {
             assertNotNull(ar.getCreator());
             assertNotNull(ar.getCreatorId());
             assertNotNull(ar.getCreatorName());
+            assertEquals(ar.getCreatorId(), ar.getCreator().getId());
+            assertEquals(ar.getCreatorId(), actor.getId());
+            assertEquals(ar.getCreatorName(), actor.getName());
         });
     }
 
