@@ -1,6 +1,7 @@
 package com.company.andy.common.event;
 
 import com.company.andy.common.configuration.profile.DisableForLocalIT;
+import com.company.andy.common.event.consume.infrastructure.JsonNodeAwareJacksonJsonMessageConverter;
 import com.company.andy.common.event.publish.DomainEventPublisher;
 import com.company.andy.common.event.publish.PublishingDomainEvent;
 import com.mongodb.client.model.changestream.ChangeStreamDocument;
@@ -23,10 +24,12 @@ import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.support.converter.RecordMessageConverter;
 import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.util.backoff.ExponentialBackOff;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import static com.company.andy.common.utils.Constants.PUBLISHING_EVENT_COLLECTION;
@@ -61,7 +64,16 @@ public class EventConfiguration {
 
     @Bean
     public DefaultKafkaProducerFactoryCustomizer defaultKafkaProducerFactoryCustomizer(JsonMapper jsonMapper) {
-        return producerFactory -> producerFactory.setValueSerializer(new JacksonJsonSerializer<>(jsonMapper));
+        return producerFactory -> {
+            JacksonJsonSerializer valueSerializer = new JacksonJsonSerializer<>(jsonMapper);
+            valueSerializer.setAddTypeInfo(false); // Disable type info in the serialized JSON header, as we are using JsonNodeAwareJacksonJsonMessageConverter
+            producerFactory.setValueSerializer(valueSerializer);
+        };
+    }
+
+    @Bean
+    RecordMessageConverter recordMessageConverter(JsonMapper jsonMapper) {
+        return new JsonNodeAwareJacksonJsonMessageConverter(jsonMapper);
     }
 
     @Bean
@@ -70,7 +82,8 @@ public class EventConfiguration {
     }
 
     private static <V> void customizeConsumerFactory(DefaultKafkaConsumerFactory<?, V> consumerFactory, JsonMapper jsonMapper) {
-        JacksonJsonDeserializer<V> valueDeserializer = new JacksonJsonDeserializer<>(jsonMapper);
+        JacksonJsonDeserializer valueDeserializer = new JacksonJsonDeserializer<>(JsonNode.class, jsonMapper);
+        valueDeserializer.setUseTypeHeaders(false);// Do not use __typeId__ header for deserialization, as we are using JsonNodeAwareJacksonJsonMessageConverter
         valueDeserializer.addTrustedPackages("*");
 
         // Must wrap the JsonDeserializer into an ErrorHandlingDeserializer,
