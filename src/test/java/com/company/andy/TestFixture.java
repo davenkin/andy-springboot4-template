@@ -13,7 +13,7 @@ import static org.apache.commons.lang3.RandomUtils.secure;
 
 public class TestFixture {
     public static final String X_TEST_ID = "x-test-id";
-    public static ActorOrigin RANDOM_ACTOR_ORIGIN = ActorOrigin.fromInternal("some-fake-origin");
+    public static final ActorOrigin RANDOM_ACTOR_ORIGIN = ActorOrigin.fromInternal("some-fake-origin");
 
     public static String randomDescription() {
         return RandomStringUtils.secure().nextAscii(20);

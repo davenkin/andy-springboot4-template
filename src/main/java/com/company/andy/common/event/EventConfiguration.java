@@ -1,13 +1,13 @@
 package com.company.andy.common.event;
 
 import com.company.andy.common.configuration.profile.DisableForLocalIT;
-import com.company.andy.common.event.consume.infrastructure.JsonNodeAwareJacksonJsonMessageConverter;
 import com.company.andy.common.event.publish.DomainEventPublisher;
 import com.company.andy.common.event.publish.PublishingDomainEvent;
 import com.mongodb.client.model.changestream.ChangeStreamDocument;
 import com.mongodb.client.model.changestream.OperationType;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.bson.Document;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.boot.kafka.autoconfigure.DefaultKafkaConsumerFactoryCustomizer;
@@ -20,19 +20,20 @@ import org.springframework.data.mongodb.core.messaging.ChangeStreamRequest;
 import org.springframework.data.mongodb.core.messaging.DefaultMessageListenerContainer;
 import org.springframework.data.mongodb.core.messaging.MessageListener;
 import org.springframework.data.mongodb.core.messaging.MessageListenerContainer;
-import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.kafka.support.converter.JacksonJsonMessageConverter;
 import org.springframework.kafka.support.converter.RecordMessageConverter;
-import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
-import org.springframework.kafka.support.serializer.JacksonJsonDeserializer;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.util.backoff.ExponentialBackOff;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.Map;
+
 import static com.company.andy.common.utils.Constants.PUBLISHING_EVENT_COLLECTION;
+import static org.apache.kafka.clients.consumer.ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG;
 
 @Slf4j
 @NullMarked
@@ -63,32 +64,27 @@ public class EventConfiguration {
     }
 
     @Bean
-    public DefaultKafkaProducerFactoryCustomizer defaultKafkaProducerFactoryCustomizer(JsonMapper jsonMapper) {
-        return producerFactory -> {
-            JacksonJsonSerializer valueSerializer = new JacksonJsonSerializer<>(jsonMapper);
-            valueSerializer.setAddTypeInfo(false); // Do not set __typeId__ header for serialization, as we are using JsonNodeAwareJacksonJsonMessageConverter
-            producerFactory.setValueSerializer(valueSerializer);
-        };
+    public DefaultKafkaProducerFactoryCustomizer producerFactoryCustomizer(JsonMapper jsonMapper) {
+        return producerFactory -> customizeProducerFactory(producerFactory, jsonMapper);
+    }
+
+    private static <V> void customizeProducerFactory(DefaultKafkaProducerFactory<?, V> producerFactory, JsonMapper jsonMapper) {
+        JacksonJsonSerializer<V> valueSerializer = new JacksonJsonSerializer<>(jsonMapper);
+        // Do not set __typeId__ header for serialization, as JacksonJsonMessageConverter will be used for deserialization
+        valueSerializer.setAddTypeInfo(false);
+        producerFactory.setValueSerializer(valueSerializer);
+    }
+
+    @Bean
+    public DefaultKafkaConsumerFactoryCustomizer consumerFactoryCustomizer() {
+        // Use ByteArrayDeserializer for Kafka level, then JacksonJsonMessageConverter will be used for deserializing to Java object, which is more flexible and can handle type information automatically.
+        return consumerFactory -> consumerFactory.updateConfigs(Map.of(VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class));
     }
 
     @Bean
     RecordMessageConverter recordMessageConverter(JsonMapper jsonMapper) {
-        return new JsonNodeAwareJacksonJsonMessageConverter(jsonMapper);
-    }
-
-    @Bean
-    public DefaultKafkaConsumerFactoryCustomizer defaultKafkaConsumerFactoryCustomizer(JsonMapper jsonMapper) {
-        return consumerFactory -> customizeConsumerFactory(consumerFactory, jsonMapper);
-    }
-
-    private static <V> void customizeConsumerFactory(DefaultKafkaConsumerFactory<?, V> consumerFactory, JsonMapper jsonMapper) {
-        JacksonJsonDeserializer valueDeserializer = new JacksonJsonDeserializer<>(JsonNode.class, jsonMapper);
-        valueDeserializer.setUseTypeHeaders(false);// Do not use __typeId__ header for deserialization, as we are using JsonNodeAwareJacksonJsonMessageConverter
-        valueDeserializer.addTrustedPackages("*");
-
-        // Must wrap the JsonDeserializer into an ErrorHandlingDeserializer,
-        // otherwise deserialization error will result in endless message retry
-        consumerFactory.setValueDeserializer(new ErrorHandlingDeserializer<>(valueDeserializer));
+        // JacksonJsonMessageConverter will convert byte[] into Java object at specified as parameters in @KafkaListener annotated methods
+        return new JacksonJsonMessageConverter(jsonMapper);
     }
 
     @Bean
@@ -108,5 +104,3 @@ public class EventConfiguration {
         return new DefaultErrorHandler(recoverer, backOff);
     }
 }
-
-
