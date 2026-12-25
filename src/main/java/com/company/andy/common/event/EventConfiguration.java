@@ -66,7 +66,7 @@ public class EventConfiguration {
     public DefaultKafkaProducerFactoryCustomizer defaultKafkaProducerFactoryCustomizer(JsonMapper jsonMapper) {
         return producerFactory -> {
             JacksonJsonSerializer valueSerializer = new JacksonJsonSerializer<>(jsonMapper);
-            valueSerializer.setAddTypeInfo(false); // Disable type info in the serialized JSON header, as we are using JsonNodeAwareJacksonJsonMessageConverter
+            valueSerializer.setAddTypeInfo(false); // Do not set __typeId__ header for serialization, as we are using JsonNodeAwareJacksonJsonMessageConverter
             producerFactory.setValueSerializer(valueSerializer);
         };
     }
