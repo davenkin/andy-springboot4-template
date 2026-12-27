@@ -31,8 +31,12 @@ spring:
   kafka:
     template:
       observation-enabled: true
+    consumer:
+      enable-auto-commit: false
+      auto-offset-reset: latest
     listener:
       observation-enabled: true
+      ack-mode: record
   messages:
     basename: i18n/messages
 
