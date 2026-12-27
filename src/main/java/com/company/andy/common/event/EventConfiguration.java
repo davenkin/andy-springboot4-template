@@ -6,6 +6,7 @@ import com.company.andy.common.event.publish.PublishingDomainEvent;
 import com.mongodb.client.model.changestream.ChangeStreamDocument;
 import com.mongodb.client.model.changestream.OperationType;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.consumer.RoundRobinAssignor;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.bson.Document;
@@ -33,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.util.Map;
 
 import static com.company.andy.common.utils.Constants.PUBLISHING_EVENT_COLLECTION;
-import static org.apache.kafka.clients.consumer.ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG;
+import static org.apache.kafka.clients.consumer.ConsumerConfig.*;
 
 @Slf4j
 @NullMarked
@@ -78,7 +79,11 @@ public class EventConfiguration {
     @Bean
     public DefaultKafkaConsumerFactoryCustomizer consumerFactoryCustomizer() {
         // Use ByteArrayDeserializer for Kafka level, then ByteArrayJacksonJsonMessageConverter will be used for deserializing to Java object, which is more flexible and can handle type information automatically.
-        return consumerFactory -> consumerFactory.updateConfigs(Map.of(VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class));
+        return consumerFactory -> consumerFactory.updateConfigs(Map.of(
+                VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class,
+                ENABLE_AUTO_COMMIT_CONFIG, false,
+                AUTO_OFFSET_RESET_CONFIG, "latest",
+                PARTITION_ASSIGNMENT_STRATEGY_CONFIG, RoundRobinAssignor.class));
     }
 
     @Bean
