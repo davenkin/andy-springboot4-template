@@ -24,7 +24,7 @@ import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
-import org.springframework.kafka.support.converter.JacksonJsonMessageConverter;
+import org.springframework.kafka.support.converter.ByteArrayJacksonJsonMessageConverter;
 import org.springframework.kafka.support.converter.RecordMessageConverter;
 import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.util.backoff.ExponentialBackOff;
@@ -70,21 +70,21 @@ public class EventConfiguration {
 
     private static <V> void customizeProducerFactory(DefaultKafkaProducerFactory<?, V> producerFactory, JsonMapper jsonMapper) {
         JacksonJsonSerializer<V> valueSerializer = new JacksonJsonSerializer<>(jsonMapper);
-        // Do not set __typeId__ header for serialization, as JacksonJsonMessageConverter will be used for deserialization
+        // Do not set __typeId__ header for serialization, as ByteArrayJacksonJsonMessageConverter will be used for deserialization
         valueSerializer.setAddTypeInfo(false);
         producerFactory.setValueSerializer(valueSerializer);
     }
 
     @Bean
     public DefaultKafkaConsumerFactoryCustomizer consumerFactoryCustomizer() {
-        // Use ByteArrayDeserializer for Kafka level, then JacksonJsonMessageConverter will be used for deserializing to Java object, which is more flexible and can handle type information automatically.
+        // Use ByteArrayDeserializer for Kafka level, then ByteArrayJacksonJsonMessageConverter will be used for deserializing to Java object, which is more flexible and can handle type information automatically.
         return consumerFactory -> consumerFactory.updateConfigs(Map.of(VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class));
     }
 
     @Bean
     RecordMessageConverter recordMessageConverter(JsonMapper jsonMapper) {
-        // JacksonJsonMessageConverter will convert byte[] into Java object at specified as parameters in @KafkaListener annotated methods
-        return new JacksonJsonMessageConverter(jsonMapper);
+        // ByteArrayJacksonJsonMessageConverter will convert byte[] into Java object at specified as parameters in @KafkaListener annotated methods
+        return new ByteArrayJacksonJsonMessageConverter(jsonMapper);
     }
 
     @Bean

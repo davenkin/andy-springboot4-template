@@ -35,22 +35,22 @@ The `ContextPropagatingTaskDecorator` handles the following scenarios:
 ```java
     @Bean
 public DefaultKafkaConsumerFactoryCustomizer consumerFactoryCustomizer() {
-    // Use ByteArrayDeserializer for Kafka level, then JacksonJsonMessageConverter will be used for deserializing to Java object, which is more flexible and can handle type information automatically.
+    // Use ByteArrayDeserializer for Kafka level, then ByteArrayJacksonJsonMessageConverter will be used for deserializing to Java object, which is more flexible and can handle type information automatically.
     return consumerFactory -> consumerFactory.updateConfigs(Map.of(VALUE_DESERIALIZER_CLASS_CONFIG, ByteArrayDeserializer.class));
 }
 ```
 
-- Then the `byte[]` is deserialized into Java objects by `JacksonJsonMessageConverter`, which is configured
+- Then the `byte[]` is deserialized into Java objects by `ByteArrayJacksonJsonMessageConverter`, which is configured
   in [EventConfiguration](../src/main/java/com/company/andy/common/event/EventConfiguration.java):
 
 ```java
     @Bean
 RecordMessageConverter recordMessageConverter(JsonMapper jsonMapper) {
-    // JacksonJsonMessageConverter will convert byte[] into Java object at specified as parameters in @KafkaListener annotated methods
-    return new JacksonJsonMessageConverter(jsonMapper);
+    // ByteArrayJacksonJsonMessageConverter will convert byte[] into Java object at specified as parameters in @KafkaListener annotated methods
+    return new ByteArrayJacksonJsonMessageConverter(jsonMapper);
 }
 ```
 
-- `JacksonJsonMessageConverter` can automatically get the desitination Java type from the parameter type of the method
+- `ByteArrayJacksonJsonMessageConverter` can automatically get the desitination Java type from the parameter type of the method
   annotated with `@KafkaListener`, and then deserialize the `byte[]` into that Java type accordingly.
 - There is no need to specify the type information in the Kafka message header such as `__TypeId__`.
