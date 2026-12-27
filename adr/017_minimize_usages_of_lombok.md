@@ -35,6 +35,8 @@ public class Equipment extends AggregateRoot {}
 As you can see, there is no `@Data`, `@Setter`, `@Builder` or `@AllArgsConstructor` for the AggregateRoots, stick with
 this in your own code.
 
+Also, `@JsonCreator` is annotated on the no-args constructor but not the other constructors with business logic. This is because the no-args constructor is the most stable one and is less likely to change in the future, while the other constructors might change as business requirements evolve. By annotating the no-args constructor with `@JsonCreator`, we ensure that Jackson will use it for deserialization, while still allowing us to have other constructors with business logic that can be used for creating valid objects.
+
 ### Entities under AggregateRoots
 
 - Like AggregateRoots, Entities are also mutable and usually have their own business constructors as well. Therefore,
@@ -125,4 +127,11 @@ In subclass [PageEquipmentsQuery](../src/main/java/com/company/andy/feature/equi
 @SuperBuilder
 @NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator)
 public class PageEquipmentsQuery extends PageQuery {}
+```
+
+### General Guidelines
+- Do not let Lombok use your constructors that convey business logic, as these constructors are subjected to change according to future business requirements and might not work after refactoring. Instead, stick to the no-arg constructors for deserializtion by annotating them with `@JsonCreator`. For example: [EquipmentEngine](../src/main/java/com/company/andy/feature/equipment/domain/EquipmentEngine.java):
+```java
+@NoArgsConstructor(access = PRIVATE, onConstructor_ = @JsonCreator) // For Jackson and MongoDB deserialization
+public class EquipmentEngine {}
 ```
